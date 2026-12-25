@@ -1,0 +1,10 @@
+/* Global design tokens and base reset will live here once the UI design is finalized. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}

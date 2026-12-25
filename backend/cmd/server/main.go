@@ -28,6 +28,11 @@ func main() {
 	}
 	defer pool.Close()
 
+	if err := postgres.RunMigrations(ctx, pool); err != nil {
+		log.Fatalf("failed to run database migrations: %v", err)
+	}
+	log.Println("database migrations applied successfully")
+
 	// Wire layers (composition root)
 	healthHandler := handler.NewHealthHandler(pool)
 

@@ -13,11 +13,17 @@ import (
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/config"
 	deliveryhttp "github.com/Kidist-Ayele/event-ticketing-system/backend/internal/delivery/http"
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/delivery/http/handler"
+	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/pkg/jwt"
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/repository/postgres"
+	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/usecase"
 )
 
 func main() {
 	cfg := config.Load()
+
+	if cfg.AppEnv == "production" && cfg.JWTSecret == "change-me-to-a-long-random-secret-in-production" {
+		log.Fatal("JWT_SECRET must be set to a strong secret in production")
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -34,12 +40,19 @@ func main() {
 	log.Println("database migrations applied successfully")
 
 	// Wire layers (composition root)
+	jwtManager := jwt.NewManager(cfg.JWTSecret, time.Duration(cfg.JWTTTLHours)*time.Hour)
+	userRepo := postgres.NewUserRepo(pool)
+	authUC := usecase.NewAuthUseCase(userRepo, jwtManager)
+
 	healthHandler := handler.NewHealthHandler(pool)
+	authHandler := handler.NewAuthHandler(authUC)
 
 	router := deliveryhttp.NewRouter(deliveryhttp.RouterDeps{
 		AppEnv:         cfg.AppEnv,
 		AllowedOrigins: cfg.CORSAllowedOrigins,
+		JWTManager:     jwtManager,
 		HealthHandler:  healthHandler,
+		AuthHandler:    authHandler,
 	})
 
 	server := &http.Server{

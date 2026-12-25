@@ -5,13 +5,17 @@ import (
 	"slices"
 
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/delivery/http/handler"
+	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/delivery/http/middleware"
+	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/pkg/jwt"
 	"github.com/gin-gonic/gin"
 )
 
 type RouterDeps struct {
 	AppEnv         string
 	AllowedOrigins []string
+	JWTManager     *jwt.Manager
 	HealthHandler  *handler.HealthHandler
+	AuthHandler    *handler.AuthHandler
 }
 
 // NewRouter builds the Gin engine, middleware, and versioned API routes.
@@ -26,6 +30,13 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 	api := router.Group("/api/v1")
 	{
 		api.GET("/health", deps.HealthHandler.Check)
+
+		authGroup := api.Group("/auth")
+		{
+			authGroup.POST("/register", deps.AuthHandler.Register)
+			authGroup.POST("/login", deps.AuthHandler.Login)
+			authGroup.GET("/me", middleware.RequireAuth(deps.JWTManager), deps.AuthHandler.Me)
+		}
 	}
 
 	return router

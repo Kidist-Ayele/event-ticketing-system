@@ -60,24 +60,25 @@ export function EventDetailPage() {
         ) : (
           <div className="event-detail-grid">
             <div>
-              <img
-                src={getPosterUrl(event.poster_url, event.category)}
-                alt={event.title}
-                style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-outline-variant)' }}
-              />
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.25rem' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
                 <Badge tone={event.category === 'football' ? 'success' : 'amber'}>
                   {getCategoryLabel(event.category)}
                 </Badge>
                 {event.remaining === 0 && <Badge tone="error">Sold Out</Badge>}
               </div>
 
-              <h1 className="font-display" style={{ fontSize: 'clamp(1.9rem, 3.6vw, 2.75rem)', margin: '0.7rem 0 0.75rem', lineHeight: 1.15 }}>
+              <h1 className="font-display" style={{ fontSize: 'clamp(1.9rem, 3.6vw, 2.75rem)', margin: '0 0 0.75rem', lineHeight: 1.15 }}>
                 {event.title}
               </h1>
-              <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '1rem', lineHeight: 1.65 }}>
+              <p style={{ margin: '0 0 1.5rem', color: 'var(--color-text-muted)', fontSize: '1rem', lineHeight: 1.65 }}>
                 {event.description || 'General admission screening. Doors open 30 minutes before start time.'}
               </p>
+
+              <img
+                src={getPosterUrl(event.poster_url, event.category)}
+                alt={event.title}
+                style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-outline-variant)' }}
+              />
 
               <div className="meta-grid">
                 <div className="meta-box">

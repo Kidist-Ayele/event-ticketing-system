@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { MobileBottomNav } from '../components/layout/MobileBottomNav';
 import { CurtainStage } from '../components/motion/CurtainStage';
 import { ProtectedRoute } from '../components/ui/ProtectedRoute';
 import { ToastProvider } from '../components/ui/Toast';
@@ -96,6 +97,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <MobileBottomNav />
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

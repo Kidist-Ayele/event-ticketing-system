@@ -49,7 +49,22 @@ export function QuoteSection() {
           <div className="quote-spotlight" aria-hidden="true" />
           <Icon name="format_quote" size={44} className="quote-mark" />
 
-          <div key={index} className="quote-stage">
+          <div
+            key={index}
+            className="quote-stage"
+            role="button"
+            tabIndex={0}
+            aria-label="Next quote"
+            title="Click for next quote"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setIndex((prev) => (prev + 1) % QUOTES.length)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIndex((prev) => (prev + 1) % QUOTES.length);
+              }
+            }}
+          >
             <blockquote className="quote-text">&ldquo;{active.text}&rdquo;</blockquote>
             <p className="quote-attrib">{active.label}</p>
           </div>

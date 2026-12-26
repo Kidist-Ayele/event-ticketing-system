@@ -1,42 +1,62 @@
 .ticket-scene {
-  perspective: 1100px;
+  position: relative;
 }
 
 .ticket-card-3d {
   position: relative;
   width: 100%;
-  min-height: 280px;
-  transform-style: preserve-3d;
-  transition: transform 560ms var(--ease-cinema);
+  min-height: 288px;
   cursor: pointer;
-}
-
-.ticket-card-3d.is-flipped {
-  transform: rotateY(180deg);
-}
-
-.ticket-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.4rem;
-  border: 1px solid var(--color-outline-variant);
-  background: var(--color-surface-low);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42);
+  padding: 1.5rem;
+  border: 1.5px solid rgba(243, 237, 226, 0.2);
+  background: #1a1716;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 280ms var(--ease-cinema), border-color 220ms ease, box-shadow 240ms ease;
 }
 
-.ticket-face-valid {
-  border-color: rgba(245, 158, 11, 0.6);
+.ticket-card-3d:hover {
+  border-color: rgba(245, 158, 11, 0.65);
+  transform: translateY(-2px);
 }
 
-.ticket-face-football.ticket-face-valid {
-  border-color: rgba(34, 197, 94, 0.55);
+.ticket-card-valid {
+  border-color: rgba(245, 158, 11, 0.72);
+  background: linear-gradient(180deg, #211c17 0%, #151210 100%);
+}
+
+.ticket-card-football.ticket-card-valid {
+  border-color: rgba(34, 197, 94, 0.7);
+  background: linear-gradient(180deg, #162019 0%, #111512 100%);
+}
+
+.ticket-card-back {
+  border-color: rgba(245, 158, 11, 0.68);
+  background: #1d1a19;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+/* Crisp one-shot flip animation triggered only when tapping Front <-> QR Back */
+.ticket-card-3d.is-animating {
+  animation: ticket-flip-in 380ms var(--ease-cinema);
+}
+
+@keyframes ticket-flip-in {
+  0% {
+    opacity: 0.35;
+    transform: perspective(900px) rotateY(-90deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
 }
 
 .ticket-sheen {
@@ -44,18 +64,18 @@
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 220ms ease;
   background: radial-gradient(
     circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 196, 98, 0.22),
+    rgba(255, 196, 98, 0.16),
     transparent 55%
   );
 }
 
-.ticket-face-football .ticket-sheen {
+.ticket-card-football .ticket-sheen {
   background: radial-gradient(
     circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(34, 197, 94, 0.22),
+    rgba(34, 197, 94, 0.16),
     transparent 55%
   );
 }
@@ -64,25 +84,34 @@
   opacity: 1;
 }
 
-.ticket-face-back {
-  transform: rotateY(180deg);
-  background: var(--color-surface-container);
+.ticket-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.ticket-meta {
+  margin: 0 0 0.3rem;
+  color: #ddd4c8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  text-align: center;
+  gap: 0.4rem;
 }
 
 .ticket-qr-frame {
   background: #ffffff;
-  padding: 0.75rem;
+  padding: 0.7rem;
   border-radius: var(--radius-md);
   line-height: 0;
 }
 
 .ticket-notch {
-  border-top: 1px dashed var(--color-outline-variant);
-  padding-top: 0.9rem;
+  border-top: 1px dashed rgba(243, 237, 226, 0.28);
+  padding-top: 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -90,7 +119,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ticket-card-3d {
-    transition: none;
+  .ticket-card-3d.is-animating {
+    animation: none;
   }
 }

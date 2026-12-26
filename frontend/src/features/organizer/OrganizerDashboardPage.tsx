@@ -31,7 +31,7 @@ export function OrganizerDashboardPage() {
   const checkInRate = totalSold > 0 ? Math.round((totalCheckedIn / totalSold) * 100) : 0;
 
   return (
-    <div>
+    <div className="page-shell">
       <Navbar />
       <main className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: '1rem', marginBottom: '2rem' }}>

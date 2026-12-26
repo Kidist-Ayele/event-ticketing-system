@@ -56,6 +56,16 @@ img {
   padding: 0 1.25rem;
 }
 
+.page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-shell > main {
+  flex: 1 0 auto;
+}
+
 @media (min-width: 768px) {
   .container {
     padding: 0 2rem;

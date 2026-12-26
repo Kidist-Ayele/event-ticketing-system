@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
 import { Icon } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
+import { NotificationsBell } from './NotificationsBell';
+import { UserMenu } from './UserMenu';
 import './Layout.css';
 
 interface NavbarProps {
@@ -13,7 +15,7 @@ const HOME_SECTIONS = ['hero', 'about', 'experiences'] as const;
 type HomeSection = (typeof HOME_SECTIONS)[number];
 
 export function Navbar({ overlay = false }: NavbarProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
@@ -33,7 +35,6 @@ export function Navbar({ overlay = false }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [overlay]);
 
-  // Track which landing section is currently in view to move the amber underline.
   useEffect(() => {
     if (!isHome) return;
     const onScroll = () => {
@@ -62,11 +63,6 @@ export function Navbar({ overlay = false }: NavbarProps) {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
-
   const classes = ['navbar', overlay ? 'navbar-overlay' : '', scrolled ? 'is-scrolled' : '']
     .filter(Boolean)
     .join(' ');
@@ -74,12 +70,12 @@ export function Navbar({ overlay = false }: NavbarProps) {
   return (
     <header className={classes}>
       <div className="container navbar-inner">
-        <Link to="/" aria-label="REELORA home">
+        <Link to={user ? '/events' : '/'} aria-label="REELORA home">
           <Logo />
         </Link>
 
         <nav className="navbar-links" aria-label="Main navigation">
-          {isHome ? (
+          {isHome && !user ? (
             <>
               <button
                 type="button"
@@ -108,18 +104,17 @@ export function Navbar({ overlay = false }: NavbarProps) {
               <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                 Discover
               </NavLink>
-              <button type="button" className="nav-link" onClick={() => scrollToSection('about')}>
-                About
-              </button>
-              {user?.role === 'organizer' ? (
+              {user?.role === 'organizer' && (
                 <NavLink to="/organizer" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                   Studio
                 </NavLink>
-              ) : user?.role === 'staff' ? (
+              )}
+              {user?.role === 'staff' && (
                 <NavLink to="/staff" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                   Door Staff
                 </NavLink>
-              ) : (
+              )}
+              {user?.role === 'attendee' && (
                 <NavLink to="/my-tickets" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                   My Tickets
                 </NavLink>
@@ -131,33 +126,30 @@ export function Navbar({ overlay = false }: NavbarProps) {
         <div className="navbar-actions">
           {user ? (
             <>
-              <span className="nav-role-pill">
-                <Icon name="account_circle" size={18} style={{ color: 'var(--color-primary)' }} />
-                {user.name}
-              </span>
-              <button type="button" className="nav-signin-pill" onClick={handleLogout}>
-                Sign Out
-              </button>
+              <NotificationsBell />
+              <UserMenu />
             </>
           ) : (
-            <Link to="/login" className="nav-signin-pill">
-              <Icon name="person" size={17} />
-              Sign In
-            </Link>
+            <>
+              <Link to="/login" className="nav-signin-pill">
+                <Icon name="person" size={17} />
+                Sign In
+              </Link>
+              <button
+                type="button"
+                className="nav-menu-btn"
+                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen((prev) => !prev)}
+              >
+                <Icon name={mobileOpen ? 'close' : 'menu'} size={20} />
+              </button>
+            </>
           )}
-          <button
-            type="button"
-            className="nav-menu-btn"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-          >
-            <Icon name={mobileOpen ? 'close' : 'menu'} size={20} />
-          </button>
         </div>
       </div>
 
-      {mobileOpen && (
+      {mobileOpen && !user && (
         <nav className="mobile-drawer" aria-label="Mobile navigation">
           {isHome ? (
             <>
@@ -172,27 +164,9 @@ export function Navbar({ overlay = false }: NavbarProps) {
               </button>
             </>
           ) : (
-            <>
-              <NavLink to="/events" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
-                Discover
-              </NavLink>
-              <button type="button" className="mobile-nav-link" onClick={() => scrollToSection('about')}>
-                About
-              </button>
-              {user?.role === 'organizer' ? (
-                <NavLink to="/organizer" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
-                  Studio
-                </NavLink>
-              ) : user?.role === 'staff' ? (
-                <NavLink to="/staff" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
-                  Door Staff
-                </NavLink>
-              ) : (
-                <NavLink to="/my-tickets" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
-                  My Tickets
-                </NavLink>
-              )}
-            </>
+            <NavLink to="/events" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
+              Discover
+            </NavLink>
           )}
         </nav>
       )}

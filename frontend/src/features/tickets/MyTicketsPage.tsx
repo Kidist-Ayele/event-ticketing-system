@@ -39,9 +39,9 @@ export function MyTicketsPage() {
   };
 
   return (
-    <div>
+    <div className="page-shell">
       <Navbar />
-      <main className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
+      <main className="container" style={{ paddingTop: '2.5rem', paddingBottom: '6rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: '1rem', marginBottom: '2rem' }}>
           <div>
             <h1 className="font-display" style={{ margin: '0 0 0.3rem', fontSize: 'clamp(1.9rem, 3.6vw, 2.6rem)' }}>

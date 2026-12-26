@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Footer } from '../../components/layout/Footer';
 import { Navbar } from '../../components/layout/Navbar';
 import { Icon } from '../../components/ui/Icon';
@@ -12,39 +13,66 @@ import './Events.css';
 const CATEGORIES = ['all', 'movies', 'football', 'marathon', 'indie', 'family'];
 
 export function DiscoverPage() {
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [category, setCategory] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCat = searchParams.get('category') ?? 'all';
+  const [category, setCategory] = useState(CATEGORIES.includes(initialCat) ? initialCat : 'all');
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [slowRefresh, setSlowRefresh] = useState(false);
   const [error, setError] = useState('');
+
+  // Debounce only text search; category pill switches fire immediately with zero blink.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 200);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const handleCategoryChange = (nextCat: string) => {
+    setCategory(nextCat);
+    const next = new URLSearchParams(searchParams);
+    if (nextCat === 'all') {
+      next.delete('category');
+    } else {
+      next.set('category', nextCat);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      setError('');
-      const params = new URLSearchParams();
-      if (category !== 'all') params.set('category', category);
-      if (query.trim()) params.set('q', query.trim());
+    // Only show a loading dim/spinner if the request takes longer than 180ms (prevents fast-query blink).
+    const slowTimer = window.setTimeout(() => setSlowRefresh(true), 180);
+    setError('');
 
-      apiFetch<{ events: EventItem[] }>(`/events?${params.toString()}`, { signal: controller.signal })
-        .then((res) => setEvents(res.events))
-        .catch((err) => {
-          if (err.name !== 'AbortError') {
-            setError(err instanceof Error ? err.message : 'Failed to load screenings');
-          }
-        })
-        .finally(() => setLoading(false));
-    }, 180);
+    const params = new URLSearchParams();
+    if (category !== 'all') params.set('category', category);
+    if (debouncedQuery) params.set('q', debouncedQuery);
+
+    apiFetch<{ events: EventItem[] }>(`/events?${params.toString()}`, { signal: controller.signal })
+      .then((res) => setEvents(res.events))
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setError(err instanceof Error ? err.message : 'Failed to load screenings');
+        }
+      })
+      .finally(() => {
+        window.clearTimeout(slowTimer);
+        if (!controller.signal.aborted) {
+          setInitialLoading(false);
+          setSlowRefresh(false);
+        }
+      });
 
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(slowTimer);
       controller.abort();
     };
-  }, [category, query]);
+  }, [category, debouncedQuery]);
 
   return (
-    <div>
+    <div className="page-shell">
       <Navbar />
       <main className="container" style={{ paddingTop: '2.5rem', paddingBottom: '2rem' }}>
         <div className="events-header">
@@ -73,19 +101,27 @@ export function DiscoverPage() {
           </div>
         </div>
 
-        <div className="filter-pills" role="tablist" aria-label="Filter screenings by category">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              aria-selected={category === cat}
-              className={`filter-pill ${category === cat ? 'active' : ''}`}
-              onClick={() => setCategory(cat)}
-            >
-              {CATEGORY_LABELS[cat]}
-            </button>
-          ))}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '2rem' }}>
+          <div className="filter-pills" role="tablist" aria-label="Filter screenings by category" style={{ marginBottom: 0 }}>
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={category === cat}
+                className={`filter-pill ${category === cat ? 'active' : ''}`}
+                onClick={() => handleCategoryChange(cat)}
+              >
+                {CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
+          {slowRefresh && !initialLoading && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', color: 'var(--color-primary)' }}>
+              <span className="btn-spinner" aria-hidden="true" />
+              Updating…
+            </span>
+          )}
         </div>
 
         {error && (
@@ -94,7 +130,7 @@ export function DiscoverPage() {
           </div>
         )}
 
-        {loading ? (
+        {initialLoading ? (
           <div className="events-grid">
             {[1, 2, 3].map((n) => (
               <div key={n} className="skeleton" style={{ height: 390, borderRadius: 'var(--radius-xl)' }} />
@@ -107,7 +143,13 @@ export function DiscoverPage() {
             description="Try a different category or clear your search to see everything currently on sale."
           />
         ) : (
-          <div className="events-grid">
+          <div
+            className="events-grid"
+            style={{
+              opacity: slowRefresh ? 0.65 : 1,
+              transition: 'opacity 160ms ease',
+            }}
+          >
             {events.map((ev) => (
               <EventCard key={ev.id} event={ev} />
             ))}

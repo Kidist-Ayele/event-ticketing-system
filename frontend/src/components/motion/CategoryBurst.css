@@ -1,0 +1,273 @@
+.burst-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+/* ---------- Visible falling 3D emojis (marathon, indie, family) ---------- */
+.burst-particle {
+  position: absolute;
+  top: -1rem;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  line-height: 1;
+  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.4)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  animation-name: burst-fall-3d;
+  animation-timing-function: cubic-bezier(0.25, 0.55, 0.35, 1);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes burst-fall-3d {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.85);
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(calc(var(--drift, 24px) * 0.1), 8vh, 10px) rotateX(18deg) rotateY(15deg) rotateZ(calc(var(--spin, 90deg) * 0.1)) scale(1.08);
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 24px), 92vh, 30px) rotateX(45deg) rotateY(-38deg) rotateZ(var(--spin, 90deg)) scale(1.05);
+  }
+}
+
+/* ---------- Transparent 3D Football Boy + Flying Ball (2.6s) ---------- */
+.kick-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  pointer-events: none;
+}
+
+.football-boy-img {
+  position: absolute;
+  left: clamp(8px, 4vw, 60px);
+  bottom: 8px;
+  width: clamp(128px, 20vw, 182px);
+  height: auto;
+  transform-origin: 45% 88%;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.72));
+  animation: boy-run-and-kick 2800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes boy-run-and-kick {
+  0% { opacity: 0; transform: translate3d(-160px, 28px, 0) scale(0.9) rotate(-8deg); }
+  14% { opacity: 1; transform: translate3d(-95px, -10px, 0) scale(0.96) rotate(4deg); }
+  26% { transform: translate3d(-38px, 4px, 0) scale(0.99) rotate(-3deg); }
+  38% { transform: translate3d(-14px, -12px, 0) scale(1.03) rotate(-14deg); }
+  47% { transform: translate3d(26px, 2px, 0) scale(1.08, 0.96) rotate(12deg); }
+  58% { transform: translate3d(18px, -16px, 0) scale(1.04) rotate(5deg); }
+  74% { opacity: 1; transform: translate3d(12px, 0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(-140px, 60px, 0) scale(0.88) rotate(-8deg); }
+}
+
+.kick-spark {
+  position: absolute;
+  left: clamp(118px, calc(4vw + 144px), 232px);
+  bottom: 16px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 210, 0.96) 0%, rgba(59, 130, 246, 0.72) 46%, transparent 72%);
+  opacity: 0;
+  animation: spark-pop 2800ms ease-out forwards;
+}
+
+@keyframes spark-pop {
+  0%, 45% { opacity: 0; transform: scale(0.2); }
+  48% { opacity: 1; transform: scale(1.4); }
+  58%, 100% { opacity: 0; transform: scale(1.95); }
+}
+
+/* Ball waits on the ground in front of the boy until his raised kicking cleat connects at 47%. */
+.kick-ball {
+  position: absolute;
+  left: clamp(128px, calc(4vw + 150px), 238px);
+  bottom: 14px;
+  font-size: clamp(2.1rem, 3.8vw, 2.75rem);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65));
+  opacity: 0;
+  animation: ball-fly-away 2800ms cubic-bezier(0.18, 0.72, 0.3, 1) forwards;
+}
+
+@keyframes ball-fly-away {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.85) rotate(0deg); }
+  12%, 45% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  48% {
+    opacity: 1;
+    filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.75)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.6));
+    transform: translate3d(8px, -12px, 0) scale(1.14) rotate(40deg);
+  }
+  72% { opacity: 1; transform: translate3d(44vw, -245px, 0) scale(1.24) rotate(420deg); }
+  100% { opacity: 0; transform: translate3d(90vw, -85px, 0) scale(0.72) rotate(820deg); }
+}
+
+/* ---------- Transparent 3D Remote Boy + Big Movie Screen (3.2s) ---------- */
+.remote-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 360px;
+  pointer-events: none;
+}
+
+.remote-person-img {
+  position: absolute;
+  left: clamp(12px, 5vw, 70px);
+  bottom: 0;
+  width: clamp(118px, 18vw, 174px);
+  height: auto;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 20px 32px rgba(0, 0, 0, 0.75));
+  animation: remote-mascot-motion 3200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes remote-mascot-motion {
+  0% { opacity: 0; transform: translate3d(-24px, 170px, 0) scale(0.8); }
+  16% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  30% { transform: translate3d(0, -6px, 0) scale(1.03) rotate(4deg); }
+  38% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  84% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-20px, 170px, 0) scale(0.84); }
+}
+
+.remote-signal {
+  position: absolute;
+  left: clamp(118px, calc(5vw + 140px), 220px);
+  bottom: 148px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe8ad 0%, #f59e0b 58%, transparent 74%);
+  opacity: 0;
+  animation: signal-shoot 3200ms ease-out forwards;
+}
+
+@keyframes signal-shoot {
+  0%, 28% { opacity: 0; transform: translateX(0) scale(0.4); }
+  33% { opacity: 1; transform: translateX(10px) scale(1.15); }
+  48% { opacity: 0; transform: translateX(clamp(120px, 32vw, 340px)) translateY(-54px) scale(0.5); }
+  100% { opacity: 0; }
+}
+
+/* Big glowing cinema screen appearing & disappearing together with the mascot */
+.mini-screen {
+  position: absolute;
+  right: clamp(12px, 6vw, 76px);
+  bottom: clamp(46px, 8vh, 80px);
+  width: clamp(210px, 46vw, 460px);
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  border: 3px solid #3b342e;
+  background: #0c0a0a;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.8);
+  animation: big-screen-lifecycle 3200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes big-screen-lifecycle {
+  0% { opacity: 0; transform: scale(0.76) translateY(50px); }
+  18% { opacity: 1; transform: scale(1) translateY(0); border-color: #3b342e; }
+  46% { border-color: #3b342e; box-shadow: 0 28px 64px rgba(0, 0, 0, 0.8); }
+  52%, 84% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    border-color: #f59e0b;
+    box-shadow: 0 0 60px rgba(245, 158, 11, 0.48), 0 28px 64px rgba(0, 0, 0, 0.85);
+  }
+  100% { opacity: 0; transform: scale(0.84) translateY(60px); }
+}
+
+.mini-screen-posters {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  opacity: 0;
+  animation: screen-content-on 3200ms ease forwards;
+}
+
+.mini-screen-posters img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mini-screen-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 10, 9, 0.25) 0%, rgba(13, 10, 9, 0.72) 100%);
+  opacity: 0;
+  animation: screen-content-on 3200ms ease forwards;
+}
+
+.mini-screen-flash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 224, 158, 0.65), rgba(245, 158, 11, 0.2));
+  opacity: 0;
+  animation: crt-power-flash 3200ms ease forwards;
+}
+
+@keyframes crt-power-flash {
+  0%, 46% { opacity: 0; transform: scaleY(0.04); }
+  51% { opacity: 1; transform: scaleY(1); }
+  58%, 100% { opacity: 0; transform: scaleY(1); }
+}
+
+@keyframes screen-content-on {
+  0%, 48% { opacity: 0; transform: scaleY(0.08); }
+  55%, 85% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.95); }
+}
+
+.mini-screen-label {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 1rem;
+  border-radius: 999px;
+  background: rgba(13, 10, 9, 0.82);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(0.76rem, 1.5vw, 1.05rem);
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+  opacity: 0;
+  animation: label-pop 3200ms ease forwards;
+}
+
+.screen-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+}
+
+@keyframes label-pop {
+  0%, 52% { opacity: 0; transform: scale(0.78); }
+  60%, 84% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst-overlay {
+    display: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Footer } from '../../components/layout/Footer';
 import { Navbar } from '../../components/layout/Navbar';
+import { CategoryBurst } from '../../components/motion/CategoryBurst';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyState } from '../../components/ui/ProgressAndEmpty';
 import { apiFetch } from '../../lib/api';
@@ -21,6 +22,7 @@ export function DiscoverPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [slowRefresh, setSlowRefresh] = useState(false);
+  const [burstTrigger, setBurstTrigger] = useState(0);
   const [error, setError] = useState('');
 
   // Debounce only text search; category pill switches fire immediately with zero blink.
@@ -31,6 +33,9 @@ export function DiscoverPage() {
 
   const handleCategoryChange = (nextCat: string) => {
     setCategory(nextCat);
+    if (nextCat !== 'all') {
+      setBurstTrigger((n) => n + 1);
+    }
     const next = new URLSearchParams(searchParams);
     if (nextCat === 'all') {
       next.delete('category');
@@ -74,6 +79,7 @@ export function DiscoverPage() {
   return (
     <div className="page-shell">
       <Navbar />
+      <CategoryBurst category={category} trigger={burstTrigger} />
       <main className="container" style={{ paddingTop: '2.5rem', paddingBottom: '2rem' }}>
         <div className="events-header">
           <div>

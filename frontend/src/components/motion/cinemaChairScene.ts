@@ -108,7 +108,8 @@ export function buildVelvetArmchair(): THREE.Group {
   backGroup.add(headrest);
 
   const emblem = buildReelEmblem();
-  emblem.position.set(0, 1.52, 0.34);
+  // Headrest front face sits at z = 0.14 + 0.14 + bevel(0.0825) = 0.3625.
+  emblem.position.set(0, 1.5, 0.39);
   backGroup.add(emblem);
   chair.add(backGroup);
 

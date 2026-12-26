@@ -35,13 +35,27 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
     if (!container) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const width = container.clientWidth || 560;
-    const height = container.clientHeight || 520;
 
+    const getSize = () => {
+      const rect = container.getBoundingClientRect();
+      return {
+        w: Math.max(1, Math.round(rect.width)),
+        h: Math.max(1, Math.round(rect.height)),
+      };
+    };
+
+    const { w: initW, h: initH } = getSize();
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-    camera.position.set(0.15, 2.05, 6.2);
-    camera.lookAt(0, 1.05, 0);
+    const camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40);
+    const applyCameraFraming = (w: number, h: number) => {
+      const isMobile = window.innerWidth < 960;
+      camera.aspect = w / Math.max(h, 1);
+      // Pull camera back further on narrow portrait screens so chair + popcorn + drink fit cleanly centered.
+      camera.position.set(0, isMobile ? 1.95 : 2.05, isMobile ? 7.8 : 6.2);
+      camera.lookAt(0, 1.02, 0);
+      camera.updateProjectionMatrix();
+    };
+    applyCameraFraming(initW, initH);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -50,9 +64,14 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(initW, initH, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.inset = '0';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     // Cinema lighting
@@ -116,13 +135,14 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
-      const nw = container.clientWidth || 560;
-      const nh = container.clientHeight || 520;
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
+      const { w: nw, h: nh } = getSize();
+      applyCameraFraming(nw, nh);
+      renderer.setSize(nw, nh, false);
     };
+    const resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(container);
     window.addEventListener('resize', onResize);
+    requestAnimationFrame(onResize);
 
     const startTime = performance.now();
     const desiredAccent = new THREE.Color(accentColor);
@@ -136,7 +156,7 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
 
       if (reduceMotion) {
         chair.position.y = 0;
-        chair.rotation.set(0, yawRef.current, 0);
+        chair.rotation.set(0, window.innerWidth < 960 ? 0 : yawRef.current, 0);
       } else {
         // Beat 1: Chair floats down gently & settles onto the floor (0s → 1.15s)
         const chairT = clamp01(elapsed / 1.15);
@@ -158,7 +178,8 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
         soda.visible = elapsed > 1.08;
         soda.position.y = restSoda.y + (1 - sodaEased) * 1.7;
 
-        const targetY = yawRef.current + pointerX * 0.22;
+        const baseYaw = window.innerWidth < 960 ? -0.06 : yawRef.current;
+        const targetY = baseYaw + pointerX * (window.innerWidth < 960 ? 0.08 : 0.22);
         currentYaw += (targetY - currentYaw) * 0.055;
         chair.rotation.y = currentYaw;
         chair.rotation.x = pointerY * 0.05;
@@ -174,6 +195,7 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       renderer.dispose();
@@ -187,7 +209,14 @@ export function CinemaChair3D({ accentColor, targetYaw = -0.34 }: CinemaChair3DP
     <div
       ref={mountRef}
       aria-label="Interactive 3D red velvet cinema armchair with popcorn and drink"
-      style={{ width: '100%', height: 'clamp(340px, 56vh, 560px)', position: 'relative' }}
+      style={{
+        width: '100%',
+        maxWidth: 620,
+        height: 'clamp(280px, 46vh, 560px)',
+        position: 'relative',
+        margin: '0 auto',
+        overflow: 'hidden',
+      }}
     />
   );
 }

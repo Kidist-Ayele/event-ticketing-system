@@ -1,0 +1,204 @@
+.curtain-stage {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #090606;
+  perspective: 1400px;
+}
+
+.stage-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+  transform: scale(1.07);
+  transition: opacity 2100ms var(--ease-cinema), transform 2400ms var(--ease-cinema);
+  pointer-events: none;
+}
+
+.curtain-stage.is-open .stage-backdrop {
+  opacity: 0.78;
+  transform: scale(1);
+}
+
+.stage-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(245, 158, 11, 0.2) 0%, rgba(12, 8, 8, 0.56) 52%, rgba(7, 5, 5, 0.94) 100%),
+    linear-gradient(180deg, rgba(8, 5, 5, 0.72) 0%, transparent 25%, transparent 78%, rgba(8, 5, 5, 0.94) 100%);
+  pointer-events: none;
+}
+
+.stage-screen-glow {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 90vw);
+  height: 55vh;
+  background: radial-gradient(ellipse at center, rgba(255, 206, 128, 0.18) 0%, transparent 68%);
+  opacity: 0;
+  transition: opacity 1500ms ease 600ms;
+  pointer-events: none;
+}
+
+.curtain-stage.is-open .stage-screen-glow {
+  opacity: 1;
+}
+
+/* Warm golden light leak down the center seam before opening */
+.curtain-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 8px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent 5%, rgba(255, 198, 108, 0.92) 50%, transparent 95%);
+  filter: blur(6px);
+  z-index: 26;
+  opacity: 1;
+  transition: opacity 900ms ease 180ms;
+  pointer-events: none;
+}
+
+.curtain-stage.is-open .curtain-seam-glow {
+  opacity: 0;
+}
+
+/* Curved SVG curtain panels — slide slowly outward from closed seam to tied hourglass sides */
+.curtain-svg-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+  filter: drop-shadow(0 0 38px rgba(0, 0, 0, 0.85));
+  transition: transform 2200ms cubic-bezier(0.25, 0.9, 0.25, 1);
+  will-change: transform;
+}
+
+.curtain-svg-left {
+  left: 0;
+  width: 56vw;
+  min-width: 220px;
+  transform-origin: left center;
+  /* Start fully closed across left half */
+  transform: translate3d(0, 0, 0) scaleX(1.06);
+}
+
+.curtain-svg-right {
+  right: 0;
+  width: 56vw;
+  min-width: 220px;
+  transform-origin: right center;
+  transform: translate3d(0, 0, 0) scaleX(1.06);
+}
+
+/* Open state: reveals the exact curved hourglass tied silhouette at both sides */
+.curtain-stage.is-open .curtain-svg-left {
+  transform: translate3d(-4%, 0, 0) scaleX(0.62);
+}
+
+.curtain-stage.is-open .curtain-svg-right {
+  transform: translate3d(4%, 0, 0) scaleX(0.62);
+}
+
+/* Full closed crimson backing panels that slide away smoothly as the curved drapes appear */
+.curtain-closed-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  z-index: 22;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #240204 0%,
+    #780c13 3.5%,
+    #b61922 7%,
+    #db2931 9.5%,
+    #860f16 13%,
+    #340306 16.5%
+  );
+  transition: transform 1950ms cubic-bezier(0.28, 0.88, 0.22, 1), opacity 900ms ease 650ms;
+}
+
+.curtain-closed-left {
+  left: 0;
+  transform: translate3d(0, 0, 0);
+}
+
+.curtain-closed-right {
+  right: 0;
+  transform: translate3d(0, 0, 0);
+}
+
+.curtain-stage.is-open .curtain-closed-left {
+  transform: translate3d(-102%, 0, 0);
+  opacity: 0;
+}
+
+.curtain-stage.is-open .curtain-closed-right {
+  transform: translate3d(102%, 0, 0);
+  opacity: 0;
+}
+
+/* Golden tieback ropes fade in gently as the curtain gathers at the waist */
+.curtain-rope-group {
+  opacity: 0;
+  transition: opacity 750ms ease 1100ms;
+}
+
+.curtain-stage.is-open .curtain-rope-group {
+  opacity: 1;
+}
+
+/* Spacious on mobile so the popup is completely unobstructed */
+@media (max-width: 640px) {
+  .curtain-stage.is-open .curtain-svg-left {
+    transform: translate3d(-44%, 0, 0) scaleX(0.45);
+  }
+  .curtain-stage.is-open .curtain-svg-right {
+    transform: translate3d(44%, 0, 0) scaleX(0.45);
+  }
+}
+
+/* Popup glides forward softly once the curtains have nearly parted */
+.stage-popup-slot {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+  opacity: 0;
+  transform: translate3d(0, 30px, -30px) scale(0.94);
+  transition: opacity 820ms var(--ease-cinema) 1300ms, transform 900ms var(--ease-cinema) 1300ms;
+}
+
+.curtain-stage.is-open .stage-popup-slot {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-svg-panel,
+  .curtain-closed-sheet,
+  .curtain-rope-group,
+  .stage-backdrop,
+  .stage-popup-slot,
+  .stage-screen-glow,
+  .curtain-seam-glow {
+    transition: none !important;
+  }
+}

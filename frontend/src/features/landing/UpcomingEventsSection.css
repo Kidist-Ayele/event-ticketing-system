@@ -41,14 +41,14 @@
 
 .upcoming-stage {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
 }
 
 @media (min-width: 900px) {
   .upcoming-stage {
-    grid-template-columns: 0.95fr 1.22fr 0.95fr;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.22fr) minmax(0, 0.95fr);
     gap: 1.5rem;
     align-items: center;
   }

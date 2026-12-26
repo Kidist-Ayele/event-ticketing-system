@@ -37,16 +37,27 @@
   z-index: 2;
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 1.5rem;
-  padding-top: 2rem;
+  justify-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
   padding-bottom: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 960px) {
   .hero-grid {
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    justify-items: stretch;
+    text-align: left;
     gap: 2rem;
     padding-top: 1rem;
   }
@@ -55,26 +66,40 @@
 .hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
   border-radius: var(--radius-full);
   background: rgba(20, 15, 12, 0.72);
   border: 1px solid rgba(245, 158, 11, 0.38);
   color: rgba(243, 237, 226, 0.9);
-  padding: 0.42rem 1rem;
-  font-size: 0.74rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .hero-eyebrow {
+    font-size: 0.74rem;
+    letter-spacing: 0.11em;
+    padding: 0.42rem 1rem;
+    margin-bottom: 1.5rem;
+  }
 }
 
 .hero-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.85rem, 6vw, 4.9rem);
-  line-height: 1.02;
+  font-size: clamp(2.25rem, 9.5vw, 4.9rem);
+  line-height: 1.04;
   letter-spacing: -0.03em;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.1rem;
 }
 
 .hero-accent {
@@ -82,11 +107,17 @@
 }
 
 .hero-subtitle {
-  margin: 0 0 2.1rem;
+  margin: 0 auto 2rem;
   color: rgba(243, 237, 226, 0.76);
   font-size: clamp(1rem, 1.35vw, 1.15rem);
   line-height: 1.55;
   max-width: 440px;
+}
+
+@media (min-width: 960px) {
+  .hero-subtitle {
+    margin: 0 0 2.1rem;
+  }
 }
 
 .hero-cta-pill {

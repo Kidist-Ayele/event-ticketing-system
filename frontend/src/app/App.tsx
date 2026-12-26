@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { CurtainStage } from '../components/motion/CurtainStage';
 import { ProtectedRoute } from '../components/ui/ProtectedRoute';
 import { ToastProvider } from '../components/ui/Toast';
 import { AuthProvider } from '../features/auth/AuthContext';
@@ -21,8 +22,16 @@ export default function App() {
         <ToastProvider>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+            <Route
+              element={
+                <CurtainStage>
+                  <Outlet />
+                </CurtainStage>
+              }
+            >
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
             <Route path="/events" element={<DiscoverPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
 

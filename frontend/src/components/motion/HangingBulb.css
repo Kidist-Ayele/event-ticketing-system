@@ -1,0 +1,128 @@
+.bulb-rig {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 112px;
+  margin-bottom: -14px;
+  z-index: 4;
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.bulb-rig.is-swaying {
+  animation: bulb-sway 1.4s var(--ease-cinema);
+}
+
+@keyframes bulb-sway {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(5deg); }
+  45% { transform: rotate(-3.5deg); }
+  70% { transform: rotate(1.6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.bulb-wire {
+  width: 2px;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(134, 116, 97, 0.25) 0%, #5a4c42 100%);
+}
+
+.bulb-svg-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-top: -2px;
+}
+
+/* Warm tungsten ambient halo around the bulb when lit */
+.bulb-halo {
+  position: absolute;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 191, 90, 0.55) 0%, rgba(245, 158, 11, 0.16) 42%, transparent 72%);
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.bulb-rig.is-on .bulb-halo {
+  opacity: 1;
+  animation: filament-hum 3.2s ease-in-out infinite;
+}
+
+/* Soft downward spotlight beam illuminating the card below */
+.bulb-cone {
+  position: absolute;
+  top: 76px;
+  width: 290px;
+  height: 230px;
+  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(180deg, rgba(255, 198, 110, 0.24) 0%, rgba(245, 158, 11, 0.06) 55%, transparent 100%);
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+.bulb-rig.is-on .bulb-cone {
+  opacity: 1;
+}
+
+@keyframes filament-hum {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.bulb-filament {
+  stroke: #4c423b;
+  fill: none;
+  transition: stroke 220ms ease, filter 220ms ease;
+}
+
+.bulb-rig.is-on .bulb-filament {
+  stroke: #ffe5a3;
+  filter: drop-shadow(0 0 6px #ffae38) drop-shadow(0 0 12px #f59e0b);
+}
+
+.bulb-pull {
+  position: absolute;
+  top: 26px;
+  right: -12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 200ms var(--ease-cinema);
+}
+
+.bulb-rig.is-on .bulb-pull {
+  transform: translateY(7px);
+}
+
+.bulb-chain {
+  width: 1.5px;
+  height: 26px;
+  background: #6f6258;
+}
+
+.bulb-bead {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #8a786a;
+  background: #211d1a;
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.bulb-rig.is-on .bulb-bead {
+  background: var(--color-primary);
+  border-color: #ffe3a0;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb-rig.is-swaying,
+  .bulb-rig.is-on .bulb-halo {
+    animation: none;
+  }
+}

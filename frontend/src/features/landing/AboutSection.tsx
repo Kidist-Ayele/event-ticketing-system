@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HangingBulb } from '../../components/motion/HangingBulb';
 import { ScrollReveal } from '../../components/motion/ScrollReveal';
 import { Icon } from '../../components/ui/Icon';
 import './AboutSection.css';
@@ -31,7 +32,13 @@ const ABOUT_CARDS = [
 ];
 
 export function AboutSection() {
-  const [activeIndex, setActiveIndex] = useState(1);
+  const [litIndex, setLitIndex] = useState(1);
+  const [swayCounts, setSwayCounts] = useState([0, 0, 0]);
+
+  const toggleLight = (idx: number) => {
+    setLitIndex(idx);
+    setSwayCounts((prev) => prev.map((count, i) => (i === idx ? count + 1 : count)));
+  };
 
   return (
     <section id="about" className="about-section">
@@ -46,35 +53,40 @@ export function AboutSection() {
             secured from anywhere.
           </h2>
           <p className="about-subtitle">
-            See what&apos;s screening next, book your ticket online in ETB, and walk in with your verified QR code.
+            Click any spotlight below to light up how REELORA takes you from discovery to the velvet seat.
           </p>
         </ScrollReveal>
 
-        <div
-          className="about-grid"
-          onMouseLeave={() => setActiveIndex(1)}
-        >
-          {ABOUT_CARDS.map((card, idx) => (
-            <ScrollReveal key={card.num} direction={card.direction} delayMs={card.delay}>
-              <article
-                className={`about-card ${activeIndex === idx ? 'is-featured' : ''}`}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onFocus={() => setActiveIndex(idx)}
-                tabIndex={0}
-              >
-                <div className="about-card-top">
-                  <span className="about-icon-circle">
-                    <Icon name={card.icon} size={22} />
-                  </span>
-                  <span className="about-num">{card.num}</span>
+        <div className="about-rail" aria-hidden="true" />
+
+        <div className="about-grid">
+          {ABOUT_CARDS.map((card, idx) => {
+            const isLit = litIndex === idx;
+            return (
+              <ScrollReveal key={card.num} direction={card.direction} delayMs={card.delay}>
+                <div className="about-slot">
+                  <HangingBulb isOn={isLit} swayKey={swayCounts[idx]} />
+
+                  <button
+                    type="button"
+                    className={`about-card ${isLit ? 'is-lit' : ''}`}
+                    aria-pressed={isLit}
+                    onClick={() => toggleLight(idx)}
+                  >
+                    <span className="about-num">{card.num}</span>
+                    <span className="about-icon-circle">
+                      <Icon name={card.icon} size={23} />
+                    </span>
+                    <h3 className="about-card-title">{card.title}</h3>
+                    <p className="about-card-desc">{card.text}</p>
+                    <span className="about-hint">
+                      {isLit ? '● Light On' : 'Click to turn on'}
+                    </span>
+                  </button>
                 </div>
-                <div>
-                  <h3 className="about-card-title">{card.title}</h3>
-                  <p className="about-card-desc">{card.text}</p>
-                </div>
-              </article>
-            </ScrollReveal>
-          ))}
+              </ScrollReveal>
+            );
+          })}
         </div>
       </div>
     </section>

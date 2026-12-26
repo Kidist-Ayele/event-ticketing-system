@@ -1,0 +1,30 @@
+.reveal {
+  opacity: 0;
+  transition: opacity 650ms var(--ease-cinema), transform 680ms var(--ease-cinema);
+  will-change: opacity, transform;
+}
+
+.reveal-up {
+  transform: translate3d(0, 28px, 0);
+}
+
+.reveal-left {
+  transform: translate3d(-44px, 0, 0);
+}
+
+.reveal-right {
+  transform: translate3d(44px, 0, 0);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

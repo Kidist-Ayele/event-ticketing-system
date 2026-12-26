@@ -1,24 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-
-const STEPS = [
-  {
-    num: '01',
-    title: 'Pick your screening',
-    text: 'Browse movie premieres, live football nights, and midnight marathons with live seat availability.',
-  },
-  {
-    num: '02',
-    title: 'Atomic checkout',
-    text: 'Reserve limited seats with simulated payments. PostgreSQL guarantees tickets are never oversold.',
-  },
-  {
-    num: '03',
-    title: 'Flip & scan at the door',
-    text: 'Open your 3D QR pass in My Tickets. Assigned ushers verify and admit you in under a second.',
-  },
-];
+import { AboutSection } from './AboutSection';
 
 const EXPERIENCES = [
   {
@@ -47,27 +30,7 @@ const EXPERIENCES = [
 export function LandingSections() {
   return (
     <>
-      <section id="about" className="landing-section container">
-        <Badge tone="amber">How It Works</Badge>
-        <h2 className="font-display" style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.5rem)', margin: '0.75rem 0 0' }}>
-          From browse to big screen in three steps.
-        </h2>
-        <div className="steps-grid">
-          {STEPS.map((step) => (
-            <article key={step.num} className="step-card">
-              <span className="font-mono" style={{ color: 'var(--color-primary)', fontSize: '0.9rem', fontWeight: 600 }}>
-                {step.num}
-              </span>
-              <h3 className="font-display" style={{ fontSize: '1.25rem', margin: '0.6rem 0 0.4rem' }}>
-                {step.title}
-              </h3>
-              <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.93rem' }}>
-                {step.text}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <AboutSection />
 
       <section id="experiences" className="landing-section container">
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: '1rem' }}>

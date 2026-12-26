@@ -1,0 +1,57 @@
+/* REELORA — Velvet & Amber Cinema design tokens (sourced from Stitch DESIGN.md). */
+:root {
+  /* Brand & accents */
+  --color-primary: #f59e0b;
+  --color-on-primary: #1a0e00;
+  --color-primary-container: #472a00;
+  --color-on-primary-container: #ffddb8;
+  --color-amber-glow: #ffb95f;
+
+  --color-secondary: #891c22;
+  --color-on-secondary: #ffedeb;
+  --color-secondary-container: #410006;
+  --color-velvet: #a93537;
+
+  /* Warm charcoal surfaces */
+  --color-bg: #121010;
+  --color-surface: #151313;
+  --color-surface-lowest: #100e0e;
+  --color-surface-low: #1d1b1b;
+  --color-surface-container: #211f1f;
+  --color-surface-high: #2c2929;
+  --color-surface-highest: #373434;
+
+  /* Text & borders */
+  --color-text: #f3ede2;
+  --color-text-muted: #c8beb2;
+  --color-outline: #867461;
+  --color-outline-variant: #3b342e;
+
+  /* Semantic states */
+  --color-success: #22c55e;
+  --color-on-success: #052e16;
+  --color-success-container: #14532d;
+  --color-on-success-container: #dcfce7;
+  --color-error: #dc2626;
+  --color-error-container: #7f1d1d;
+  --color-on-error-container: #fee2e2;
+
+  /* Typography */
+  --font-display: 'Alata', sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --container-max: 1240px;
+  --nav-height: 72px;
+
+  /* Transitions */
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+}

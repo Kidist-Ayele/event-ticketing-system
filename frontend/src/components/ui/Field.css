@@ -1,0 +1,72 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}
+
+.field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--color-outline);
+  pointer-events: none;
+}
+
+.field-input {
+  width: 100%;
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.94rem;
+  color: var(--color-text);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.field-input.has-icon {
+  padding-left: 2.6rem;
+}
+
+.field-input.has-trailing {
+  padding-right: 2.8rem;
+}
+
+.field-input::placeholder {
+  color: var(--color-outline);
+}
+
+.field-input:hover {
+  border-color: var(--color-outline);
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-surface-high);
+}
+
+.field-input.is-error {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  font-size: 0.78rem;
+  color: #fca5a5;
+}
+
+textarea.field-input {
+  resize: vertical;
+  min-height: 92px;
+}

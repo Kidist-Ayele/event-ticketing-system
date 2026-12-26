@@ -45,15 +45,18 @@ func main() {
 	eventRepo := postgres.NewEventRepo(pool)
 	orderRepo := postgres.NewOrderRepo(pool)
 	ticketRepo := postgres.NewTicketRepo(pool)
+	checkInRepo := postgres.NewCheckInRepo(pool)
 
 	authUC := usecase.NewAuthUseCase(userRepo, jwtManager)
 	eventUC := usecase.NewEventUseCase(eventRepo, userRepo)
 	orderUC := usecase.NewOrderUseCase(orderRepo, ticketRepo)
+	checkInUC := usecase.NewCheckInUseCase(eventRepo, checkInRepo)
 
 	healthHandler := handler.NewHealthHandler(pool)
 	authHandler := handler.NewAuthHandler(authUC)
 	eventHandler := handler.NewEventHandler(eventUC)
 	orderHandler := handler.NewOrderHandler(orderUC)
+	checkInHandler := handler.NewCheckInHandler(checkInUC)
 
 	router := deliveryhttp.NewRouter(deliveryhttp.RouterDeps{
 		AppEnv:         cfg.AppEnv,
@@ -63,6 +66,7 @@ func main() {
 		AuthHandler:    authHandler,
 		EventHandler:   eventHandler,
 		OrderHandler:   orderHandler,
+		CheckInHandler: checkInHandler,
 	})
 
 	server := &http.Server{

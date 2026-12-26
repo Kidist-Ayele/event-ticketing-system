@@ -19,6 +19,7 @@ type RouterDeps struct {
 	AuthHandler    *handler.AuthHandler
 	EventHandler   *handler.EventHandler
 	OrderHandler   *handler.OrderHandler
+	CheckInHandler *handler.CheckInHandler
 }
 
 // NewRouter builds the Gin engine, middleware, and versioned API routes.
@@ -72,9 +73,22 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 			organizerGroup.GET("/events/:id", deps.EventHandler.GetOrganizerEvent)
 			organizerGroup.PATCH("/events/:id", deps.EventHandler.UpdateEvent)
 			organizerGroup.POST("/events/:id/publish", deps.EventHandler.PublishEvent)
+			organizerGroup.GET("/events/:id/check-ins", deps.CheckInHandler.ListOrganizerLogs)
 			organizerGroup.GET("/staff", deps.EventHandler.ListAvailableStaff)
 			organizerGroup.POST("/events/:id/staff", deps.EventHandler.AssignStaff)
 			organizerGroup.DELETE("/events/:id/staff/:staffId", deps.EventHandler.RemoveStaff)
+		}
+
+		// Door staff (usher) routes scoped strictly to assigned events
+		staffGroup := api.Group("/staff")
+		staffGroup.Use(
+			middleware.RequireAuth(deps.JWTManager),
+			middleware.RequireRole(domain.RoleStaff),
+		)
+		{
+			staffGroup.GET("/events", deps.CheckInHandler.ListAssignedEvents)
+			staffGroup.POST("/events/:id/check-in", deps.CheckInHandler.CheckIn)
+			staffGroup.GET("/events/:id/check-ins", deps.CheckInHandler.ListStaffLogs)
 		}
 	}
 

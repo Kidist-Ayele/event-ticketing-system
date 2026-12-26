@@ -7,38 +7,7 @@
   perspective: 900px;
 }
 
-/* ---------- Visible falling 3D emojis (marathon, indie, family) ---------- */
-.burst-particle {
-  position: absolute;
-  top: -1rem;
-  font-size: clamp(2rem, 3.8vw, 3rem);
-  line-height: 1;
-  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.4)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
-  animation-name: burst-fall-3d;
-  animation-timing-function: cubic-bezier(0.25, 0.55, 0.35, 1);
-  animation-fill-mode: forwards;
-  will-change: transform, opacity;
-}
-
-@keyframes burst-fall-3d {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.85);
-  }
-  8% {
-    opacity: 1;
-    transform: translate3d(calc(var(--drift, 24px) * 0.1), 8vh, 10px) rotateX(18deg) rotateY(15deg) rotateZ(calc(var(--spin, 90deg) * 0.1)) scale(1.08);
-  }
-  82% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--drift, 24px), 92vh, 30px) rotateX(45deg) rotateY(-38deg) rotateZ(var(--spin, 90deg)) scale(1.05);
-  }
-}
-
-/* ---------- Transparent 3D Football Boy + Flying Ball (2.6s) ---------- */
+/* ---------- Transparent 3D Football Boy + Flying Ball (2.8s) ---------- */
 .kick-stage {
   position: fixed;
   left: 0;

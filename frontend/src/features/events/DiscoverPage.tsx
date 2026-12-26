@@ -33,7 +33,7 @@ export function DiscoverPage() {
 
   const handleCategoryChange = (nextCat: string) => {
     setCategory(nextCat);
-    if (nextCat !== 'all') {
+    if (nextCat === 'movies' || nextCat === 'football') {
       setBurstTrigger((n) => n + 1);
     }
     const next = new URLSearchParams(searchParams);

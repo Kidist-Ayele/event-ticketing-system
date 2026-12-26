@@ -1,4 +1,5 @@
 import { AboutSection } from './AboutSection';
+import { QuoteSection } from './QuoteSection';
 import { UpcomingEventsSection } from './UpcomingEventsSection';
 
 export function LandingSections() {
@@ -6,6 +7,7 @@ export function LandingSections() {
     <>
       <AboutSection />
       <UpcomingEventsSection />
+      <QuoteSection />
     </>
   );
 }

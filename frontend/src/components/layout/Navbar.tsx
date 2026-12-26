@@ -17,8 +17,13 @@ export function Navbar({ overlay = false }: NavbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<HomeSection>('hero');
   const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!overlay) return;
@@ -48,6 +53,7 @@ export function Navbar({ overlay = false }: NavbarProps) {
   }, [isHome]);
 
   const scrollToSection = (sectionId: HomeSection) => {
+    setMobileOpen(false);
     if (!isHome) {
       navigate(sectionId === 'hero' ? '/' : `/#${sectionId}`);
       return;
@@ -139,8 +145,57 @@ export function Navbar({ overlay = false }: NavbarProps) {
               Sign In
             </Link>
           )}
+          <button
+            type="button"
+            className="nav-menu-btn"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            <Icon name={mobileOpen ? 'close' : 'menu'} size={20} />
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <nav className="mobile-drawer" aria-label="Mobile navigation">
+          {isHome ? (
+            <>
+              <button type="button" className={`mobile-nav-link ${activeSection === 'hero' ? 'active' : ''}`} onClick={() => scrollToSection('hero')}>
+                Discover
+              </button>
+              <button type="button" className={`mobile-nav-link ${activeSection === 'about' ? 'active' : ''}`} onClick={() => scrollToSection('about')}>
+                About
+              </button>
+              <button type="button" className={`mobile-nav-link ${activeSection === 'experiences' ? 'active' : ''}`} onClick={() => scrollToSection('experiences')}>
+                Our Event
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/events" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
+                Discover
+              </NavLink>
+              <button type="button" className="mobile-nav-link" onClick={() => scrollToSection('about')}>
+                About
+              </button>
+              {user?.role === 'organizer' ? (
+                <NavLink to="/organizer" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
+                  Studio
+                </NavLink>
+              ) : user?.role === 'staff' ? (
+                <NavLink to="/staff" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
+                  Door Staff
+                </NavLink>
+              ) : (
+                <NavLink to="/my-tickets" className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}>
+                  My Tickets
+                </NavLink>
+              )}
+            </>
+          )}
+        </nav>
+      )}
     </header>
   );
 }

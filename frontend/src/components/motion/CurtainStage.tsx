@@ -106,18 +106,25 @@ export function CurtainStage({
   backdropSrc = '/images/auth-auditorium.jpg',
   children,
 }: CurtainStageProps) {
-  const [open, setOpen] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+  const reduced =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [open, setOpen] = useState(reduced);
+  const [showtime, setShowtime] = useState(reduced);
 
   useEffect(() => {
-    if (open) return;
-    const timer = window.setTimeout(() => setOpen(true), 420);
-    return () => window.clearTimeout(timer);
-  }, [open]);
+    if (reduced) return;
+    // Step 1: hold briefly, then slowly open the tied velvet curtains.
+    const openTimer = window.setTimeout(() => setOpen(true), 420);
+    // Step 2: once curtains finish opening, dim house lights & focus the spotlight on the form.
+    const dimTimer = window.setTimeout(() => setShowtime(true), 2450);
+    return () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(dimTimer);
+    };
+  }, [reduced]);
 
   return (
-    <div className={`curtain-stage ${open ? 'is-open' : ''}`}>
+    <div className={`curtain-stage ${open ? 'is-open' : ''} ${showtime ? 'is-showtime' : ''}`}>
       <img src={backdropSrc} alt="" aria-hidden="true" className="stage-backdrop" />
       <div className="stage-vignette" aria-hidden="true" />
       <div className="stage-screen-glow" aria-hidden="true" />
@@ -130,6 +137,10 @@ export function CurtainStage({
       {/* Swept-back curved tied drapes resting at both sides */}
       <TiedCurtainSVG side="left" />
       <TiedCurtainSVG side="right" />
+
+      {/* Theater house-lights dimmer + overhead spotlight beam triggered after curtains open */}
+      <div className="stage-house-dimmer" aria-hidden="true" />
+      <div className="stage-show-beam" aria-hidden="true" />
 
       <div className="stage-popup-slot">{children}</div>
     </div>

@@ -173,10 +173,55 @@
   }
 }
 
-/* Popup glides forward softly once the curtains have nearly parted */
+/* House-lights dimmer: darkens auditorium & curtains after opening, leaving a spotlight hole in the center */
+.stage-house-dimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 340px 420px at 50% 50%,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(4, 2, 2, 0.78) 100%
+  );
+  transition: opacity 1100ms var(--ease-cinema);
+}
+
+.curtain-stage.is-showtime .stage-house-dimmer {
+  opacity: 1;
+}
+
+/* Overhead theater projector spotlight cone hitting the popup card */
+.stage-show-beam {
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 110vw);
+  height: 112%;
+  z-index: 29;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: polygon(44% 0%, 56% 0%, 96% 100%, 4% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 158, 0.26) 0%,
+    rgba(245, 158, 11, 0.1) 48%,
+    transparent 100%
+  );
+  transition: opacity 950ms ease 180ms;
+}
+
+.curtain-stage.is-showtime .stage-show-beam {
+  opacity: 1;
+}
+
+/* Popup glides forward softly above the dimmer so only the stage card sits in full light */
 .stage-popup-slot {
   position: relative;
-  z-index: 10;
+  z-index: 32;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -198,7 +243,9 @@
   .stage-backdrop,
   .stage-popup-slot,
   .stage-screen-glow,
-  .curtain-seam-glow {
+  .curtain-seam-glow,
+  .stage-house-dimmer,
+  .stage-show-beam {
     transition: none !important;
   }
 }

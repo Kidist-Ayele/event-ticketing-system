@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
 type TicketStatus string
 
@@ -20,4 +23,21 @@ type Ticket struct {
 	CheckedInAt *time.Time
 	CheckedInBy *string
 	CreatedAt   time.Time
+}
+
+// TicketWithEvent enriches a ticket with display details for the attendee wallet.
+type TicketWithEvent struct {
+	Ticket
+	EventTitle     string
+	EventCategory  string
+	EventVenue     string
+	EventPosterURL string
+	EventStartsAt  time.Time
+	Currency       string
+	UnitPriceCents int
+}
+
+type TicketRepository interface {
+	ListByAttendee(ctx context.Context, attendeeID string) ([]TicketWithEvent, error)
+	GetByIDForAttendee(ctx context.Context, ticketID, attendeeID string) (*TicketWithEvent, error)
 }

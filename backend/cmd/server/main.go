@@ -43,13 +43,17 @@ func main() {
 	jwtManager := jwt.NewManager(cfg.JWTSecret, time.Duration(cfg.JWTTTLHours)*time.Hour)
 	userRepo := postgres.NewUserRepo(pool)
 	eventRepo := postgres.NewEventRepo(pool)
+	orderRepo := postgres.NewOrderRepo(pool)
+	ticketRepo := postgres.NewTicketRepo(pool)
 
 	authUC := usecase.NewAuthUseCase(userRepo, jwtManager)
 	eventUC := usecase.NewEventUseCase(eventRepo, userRepo)
+	orderUC := usecase.NewOrderUseCase(orderRepo, ticketRepo)
 
 	healthHandler := handler.NewHealthHandler(pool)
 	authHandler := handler.NewAuthHandler(authUC)
 	eventHandler := handler.NewEventHandler(eventUC)
+	orderHandler := handler.NewOrderHandler(orderUC)
 
 	router := deliveryhttp.NewRouter(deliveryhttp.RouterDeps{
 		AppEnv:         cfg.AppEnv,
@@ -58,6 +62,7 @@ func main() {
 		HealthHandler:  healthHandler,
 		AuthHandler:    authHandler,
 		EventHandler:   eventHandler,
+		OrderHandler:   orderHandler,
 	})
 
 	server := &http.Server{

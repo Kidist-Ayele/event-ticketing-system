@@ -18,6 +18,7 @@ type RouterDeps struct {
 	HealthHandler  *handler.HealthHandler
 	AuthHandler    *handler.AuthHandler
 	EventHandler   *handler.EventHandler
+	OrderHandler   *handler.OrderHandler
 }
 
 // NewRouter builds the Gin engine, middleware, and versioned API routes.
@@ -43,6 +44,21 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 		// Public published events browsing
 		api.GET("/events", deps.EventHandler.ListPublished)
 		api.GET("/events/:id", deps.EventHandler.GetPublished)
+
+		// Attendee purchasing and wallet routes (role + ownership enforced)
+		attendeeAuth := []gin.HandlerFunc{
+			middleware.RequireAuth(deps.JWTManager),
+			middleware.RequireRole(domain.RoleAttendee),
+		}
+		api.POST("/events/:id/orders", append(attendeeAuth, deps.OrderHandler.Purchase)...)
+
+		meGroup := api.Group("/me")
+		meGroup.Use(attendeeAuth...)
+		{
+			meGroup.GET("/orders", deps.OrderHandler.ListMyOrders)
+			meGroup.GET("/tickets", deps.OrderHandler.ListMyTickets)
+			meGroup.GET("/tickets/:id", deps.OrderHandler.GetMyTicket)
+		}
 
 		// Organizer routes (role + object-level ownership enforced)
 		organizerGroup := api.Group("/organizer")

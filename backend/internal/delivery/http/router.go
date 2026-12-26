@@ -73,6 +73,7 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 			organizerGroup.GET("/events/:id", deps.EventHandler.GetOrganizerEvent)
 			organizerGroup.PATCH("/events/:id", deps.EventHandler.UpdateEvent)
 			organizerGroup.POST("/events/:id/publish", deps.EventHandler.PublishEvent)
+			organizerGroup.POST("/events/:id/unpublish", deps.EventHandler.UnpublishEvent)
 			organizerGroup.GET("/events/:id/check-ins", deps.CheckInHandler.ListOrganizerLogs)
 			organizerGroup.GET("/staff", deps.EventHandler.ListAvailableStaff)
 			organizerGroup.POST("/events/:id/staff", deps.EventHandler.AssignStaff)

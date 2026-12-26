@@ -136,6 +136,16 @@ func (h *EventHandler) PublishEvent(c *gin.Context) {
 	c.JSON(http.StatusOK, dto.ToEventResponse(ev))
 }
 
+func (h *EventHandler) UnpublishEvent(c *gin.Context) {
+	ev, err := h.eventUC.UnpublishEvent(c.Request.Context(), middleware.GetUserID(c), c.Param("id"))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.ToEventResponse(ev))
+}
+
 func (h *EventHandler) ListAvailableStaff(c *gin.Context) {
 	staff, err := h.eventUC.ListAvailableStaff(c.Request.Context())
 	if err != nil {

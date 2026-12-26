@@ -4,6 +4,7 @@ import { SubPageHeader } from '../../components/layout/SubPageHeader';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
+import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ProgressBar } from '../../components/ui/ProgressAndEmpty';
 import { useToast } from '../../components/ui/Toast';
 import { apiFetch } from '../../lib/api';
@@ -20,6 +21,7 @@ export function ManageScreeningPage() {
   const [logs, setLogs] = useState<CheckInLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
 
   const loadAll = useCallback(() => {
     if (!id) return;
@@ -50,6 +52,21 @@ export function ManageScreeningPage() {
       loadAll();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to publish', 'error');
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const unpublish = async () => {
+    if (!id) return;
+    setPublishing(true);
+    try {
+      await apiFetch(`/organizer/events/${id}/unpublish`, { method: 'POST' });
+      setConfirmUnpublish(false);
+      showToast('Screening moved back to Draft.', 'info');
+      loadAll();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Cannot unpublish screening', 'error');
     } finally {
       setPublishing(false);
     }
@@ -91,13 +108,21 @@ export function ManageScreeningPage() {
                   {detail.venue} · {formatDateTime(detail.starts_at)}
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: '0.6rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
                 <Button variant="outline" size="sm" onClick={loadAll}>
                   <Icon name="refresh" size={16} />
                   Refresh
                 </Button>
-                {detail.status === 'draft' && (
+                {detail.status === 'draft' ? (
                   <Button size="sm" loading={publishing} onClick={publish}>Publish Screening</Button>
+                ) : detail.sold_count === 0 ? (
+                  <Button variant="secondary" size="sm" loading={publishing} onClick={() => setConfirmUnpublish(true)}>
+                    Unpublish
+                  </Button>
+                ) : (
+                  <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
+                    Locked (tickets already sold)
+                  </span>
                 )}
               </div>
             </div>
@@ -155,6 +180,18 @@ export function ManageScreeningPage() {
           </>
         )}
       </main>
+
+      <Modal open={confirmUnpublish} onClose={() => setConfirmUnpublish(false)} title="Unpublish screening?" maxWidth={420}>
+        <p style={{ margin: '0 0 1.25rem', color: 'var(--color-text-muted)', fontSize: '0.92rem' }}>
+          No tickets have been sold yet, so you can safely move this screening back to <strong>Draft</strong>. It will be hidden from public browsing until you publish it again.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+          <Button variant="ghost" size="sm" onClick={() => setConfirmUnpublish(false)}>Cancel</Button>
+          <Button variant="secondary" size="sm" loading={publishing} onClick={unpublish}>
+            Yes, Unpublish
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

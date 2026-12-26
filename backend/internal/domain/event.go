@@ -62,6 +62,7 @@ type EventRepository interface {
 	GetByIDWithStats(ctx context.Context, id string) (*EventWithStats, error)
 	Update(ctx context.Context, event *Event) error
 	Publish(ctx context.Context, id string) (*Event, error)
+	Unpublish(ctx context.Context, id string) (*Event, error)
 	AssignStaff(ctx context.Context, eventID, staffID string) error
 	RemoveStaff(ctx context.Context, eventID, staffID string) error
 	ListAssignedStaff(ctx context.Context, eventID string) ([]User, error)

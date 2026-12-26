@@ -493,4 +493,18 @@ func TestRule3_AuthorizationAndOwnershipIsolation(t *testing.T) {
 	if strings.Contains(staffEvRec.Body.String(), "revenue_cents") {
 		t.Fatalf("staff events response leaked revenue_cents: %s", staffEvRec.Body.String())
 	}
+
+	// Unpublish must be rejected (409) once a ticket has been sold.
+	if rec := env.doJSON(http.MethodPost, "/api/v1/organizer/events/"+draftID+"/unpublish", orgATok, nil); rec.Code != http.StatusConflict {
+		t.Fatalf("expected 409 unpublishing event with sold tickets, got %d", rec.Code)
+	}
+
+	// Unpublish succeeds (200) for a published event with zero tickets sold.
+	unsoldID := env.createEvent(t, orgATok, "Empty Screening", 20, 15000, true)
+	if rec := env.doJSON(http.MethodPost, "/api/v1/organizer/events/"+unsoldID+"/unpublish", orgATok, nil); rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 unpublishing unsold event, got %d: %s", rec.Code, rec.Body.String())
+	}
+	if rec := env.doJSON(http.MethodGet, "/api/v1/events/"+unsoldID, "", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("expected unpublished event to return 404 publicly, got %d", rec.Code)
+	}
 }

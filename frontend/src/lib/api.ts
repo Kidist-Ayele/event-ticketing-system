@@ -25,6 +25,27 @@ export function setStoredToken(token: string | null): void {
   }
 }
 
+function friendlyMessageForStatus(status: number): string {
+  switch (status) {
+    case 400:
+      return 'Please check the information you entered and try again.';
+    case 401:
+      return 'Please sign in again to continue.';
+    case 402:
+      return 'Payment was declined. No tickets were reserved.';
+    case 403:
+      return "You don't have permission to perform this action.";
+    case 404:
+      return "We couldn't find what you requested. Please refresh or restart the server if it was just updated.";
+    case 409:
+      return 'This action cannot be completed right now because the item has already changed.';
+    default:
+      return status >= 500
+        ? 'Something went wrong on our side. Please try again in a moment.'
+        : 'Unable to complete your request. Please try again.';
+  }
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers);
@@ -35,15 +56,21 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new ApiError('Cannot reach the server right now. Please make sure the backend is running.', 0);
+  }
+
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const message =
-      (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+    const serverMessage =
+      data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
         ? data.error
-        : null) ?? `Request failed (${response.status})`;
-    throw new ApiError(message, response.status, data);
+        : null;
+    throw new ApiError(serverMessage ?? friendlyMessageForStatus(response.status), response.status, data);
   }
 
   return data as T;

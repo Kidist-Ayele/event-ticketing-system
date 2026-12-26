@@ -12,5 +12,6 @@ var (
 	ErrInvalidInput      = errors.New("invalid input")
 	ErrEventNotPublished = errors.New("event is not published")
 	ErrInsufficientStock = errors.New("not enough tickets remaining")
-	ErrCapacityBelowSold = errors.New("capacity cannot be lower than tickets already sold")
+	ErrCapacityBelowSold    = errors.New("capacity cannot be lower than tickets already sold")
+	ErrCannotUnpublishSold  = errors.New("cannot unpublish an event that already has sold tickets")
 )

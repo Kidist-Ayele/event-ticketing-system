@@ -272,6 +272,36 @@ func (r *EventRepo) Publish(ctx context.Context, id string) (*domain.Event, erro
 	return ev, nil
 }
 
+// Unpublish reverts an event back to draft atomically ONLY when zero tickets have been sold.
+func (r *EventRepo) Unpublish(ctx context.Context, id string) (*domain.Event, error) {
+	const query = `
+		UPDATE events
+		SET status = 'draft', updated_at = NOW()
+		WHERE id = $1 AND sold_count = 0
+		RETURNING id, organizer_id, title, description, category, venue, poster_url,
+		          starts_at, price_cents, currency, capacity, sold_count, status,
+		          created_at, updated_at
+	`
+	ev, err := scanEvent(r.db.QueryRow(ctx, query, id))
+	if err != nil {
+		if isInvalidUUIDErr(err) {
+			return nil, domain.ErrNotFound
+		}
+		if errors.Is(err, pgx.ErrNoRows) {
+			existing, getErr := r.GetByID(ctx, id)
+			if getErr != nil {
+				return nil, getErr
+			}
+			if existing.SoldCount > 0 {
+				return nil, domain.ErrCannotUnpublishSold
+			}
+			return nil, domain.ErrNotFound
+		}
+		return nil, fmt.Errorf("unpublish event: %w", err)
+	}
+	return ev, nil
+}
+
 func (r *EventRepo) AssignStaff(ctx context.Context, eventID, staffID string) error {
 	const query = `
 		INSERT INTO event_staff (event_id, user_id)

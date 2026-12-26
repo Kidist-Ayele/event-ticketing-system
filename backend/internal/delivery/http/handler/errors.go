@@ -22,6 +22,7 @@ func respondError(c *gin.Context, err error) {
 	case errors.Is(err, domain.ErrEmailTaken),
 		errors.Is(err, domain.ErrInsufficientStock),
 		errors.Is(err, domain.ErrCapacityBelowSold),
+		errors.Is(err, domain.ErrCannotUnpublishSold),
 		errors.Is(err, domain.ErrEventNotPublished):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	default:

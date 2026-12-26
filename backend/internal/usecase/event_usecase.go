@@ -206,6 +206,23 @@ func (uc *EventUseCase) PublishEvent(ctx context.Context, organizerID, eventID s
 	return uc.events.Publish(ctx, eventID)
 }
 
+func (uc *EventUseCase) UnpublishEvent(ctx context.Context, organizerID, eventID string) (*domain.Event, error) {
+	ev, err := uc.events.GetByID(ctx, eventID)
+	if err != nil {
+		return nil, err
+	}
+	if ev.OrganizerID != organizerID {
+		return nil, domain.ErrForbidden
+	}
+	if ev.Status == domain.EventStatusDraft {
+		return ev, nil
+	}
+	if ev.SoldCount > 0 {
+		return nil, domain.ErrCannotUnpublishSold
+	}
+	return uc.events.Unpublish(ctx, eventID)
+}
+
 func (uc *EventUseCase) ListAvailableStaff(ctx context.Context) ([]domain.User, error) {
 	return uc.users.ListByRole(ctx, domain.RoleStaff)
 }

@@ -42,8 +42,6 @@ export function AboutSection() {
 
   return (
     <section id="about" className="about-section">
-      <div className="about-screen-glow" aria-hidden="true" />
-
       <div className="container">
         <ScrollReveal direction="up" className="about-header">
           <span className="about-eyebrow">About Reelora</span>

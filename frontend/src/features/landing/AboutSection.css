@@ -1,22 +1,9 @@
 .about-section {
   position: relative;
-  padding: 4.5rem 0 5rem;
+  padding: 5rem 0 5rem;
   scroll-margin-top: var(--nav-height);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%), var(--color-bg);
-}
-
-.about-screen-glow {
-  position: absolute;
-  top: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(680px, 84vw);
-  height: 240px;
-  background: linear-gradient(180deg, rgba(243, 237, 226, 0.06) 0%, rgba(243, 237, 226, 0.015) 65%, transparent 100%);
-  border-radius: 12px;
-  filter: blur(2px);
-  pointer-events: none;
+  background: #0d0a09;
 }
 
 .about-header {

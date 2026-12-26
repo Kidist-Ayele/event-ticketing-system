@@ -27,7 +27,7 @@ export function LandingPage() {
     <div>
       <Navbar overlay />
 
-      <section className="hero-stage">
+      <section id="hero" className="hero-stage">
         <img
           src="/images/auth-auditorium.jpg"
           alt=""

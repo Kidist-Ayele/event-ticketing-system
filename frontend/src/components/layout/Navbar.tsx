@@ -9,11 +9,15 @@ interface NavbarProps {
   overlay?: boolean;
 }
 
+const HOME_SECTIONS = ['hero', 'about', 'experiences'] as const;
+type HomeSection = (typeof HOME_SECTIONS)[number];
+
 export function Navbar({ overlay = false }: NavbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<HomeSection>('hero');
   const isHome = location.pathname === '/';
 
   useEffect(() => {
@@ -24,11 +28,31 @@ export function Navbar({ overlay = false }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [overlay]);
 
-  const scrollToSection = (sectionId: string) => {
+  // Track which landing section is currently in view to move the amber underline.
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => {
+      const marker = window.scrollY + window.innerHeight * 0.35;
+      let current: HomeSection = 'hero';
+      for (const id of HOME_SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= marker) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHome]);
+
+  const scrollToSection = (sectionId: HomeSection) => {
     if (!isHome) {
-      navigate(`/#${sectionId}`);
+      navigate(sectionId === 'hero' ? '/' : `/#${sectionId}`);
       return;
     }
+    setActiveSection(sectionId);
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -49,27 +73,52 @@ export function Navbar({ overlay = false }: NavbarProps) {
         </Link>
 
         <nav className="navbar-links" aria-label="Main navigation">
-          <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Discover
-          </NavLink>
-          <button type="button" className="nav-link" onClick={() => scrollToSection('about')}>
-            About
-          </button>
-          <button type="button" className="nav-link" onClick={() => scrollToSection('experiences')}>
-            Our Events
-          </button>
-          {user?.role === 'organizer' ? (
-            <NavLink to="/organizer" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              Studio
-            </NavLink>
-          ) : user?.role === 'staff' ? (
-            <NavLink to="/staff" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              Door Staff
-            </NavLink>
+          {isHome ? (
+            <>
+              <button
+                type="button"
+                className={`nav-link ${activeSection === 'hero' ? 'active' : ''}`}
+                onClick={() => scrollToSection('hero')}
+              >
+                Discover
+              </button>
+              <button
+                type="button"
+                className={`nav-link ${activeSection === 'about' ? 'active' : ''}`}
+                onClick={() => scrollToSection('about')}
+              >
+                About
+              </button>
+              <button
+                type="button"
+                className={`nav-link ${activeSection === 'experiences' ? 'active' : ''}`}
+                onClick={() => scrollToSection('experiences')}
+              >
+                Our Event
+              </button>
+            </>
           ) : (
-            <NavLink to="/my-tickets" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              My Tickets
-            </NavLink>
+            <>
+              <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                Discover
+              </NavLink>
+              <button type="button" className="nav-link" onClick={() => scrollToSection('about')}>
+                About
+              </button>
+              {user?.role === 'organizer' ? (
+                <NavLink to="/organizer" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  Studio
+                </NavLink>
+              ) : user?.role === 'staff' ? (
+                <NavLink to="/staff" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  Door Staff
+                </NavLink>
+              ) : (
+                <NavLink to="/my-tickets" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  My Tickets
+                </NavLink>
+              )}
+            </>
           )}
         </nav>
 

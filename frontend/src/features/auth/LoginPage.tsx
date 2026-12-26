@@ -15,9 +15,9 @@ function defaultHomeForRole(role: Role): string {
 }
 
 const DEMO_ACCOUNTS = [
-  { label: 'Attendee', email: 'attendee@kinetix.et' },
-  { label: 'Organizer', email: 'organizer@kinetix.et' },
-  { label: 'Door Staff', email: 'usher1@kinetix.et' },
+  { label: 'Attendee', email: 'attendee@reelora.et' },
+  { label: 'Organizer', email: 'organizer@reelora.et' },
+  { label: 'Door Staff', email: 'usher1@reelora.et' },
 ];
 
 export function LoginPage() {

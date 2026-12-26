@@ -59,12 +59,12 @@ func main() {
 		Email string
 		Role  domain.Role
 	}{
-		{"org1", "Selam Bekele", "organizer@kinetix.et", domain.RoleOrganizer},
-		{"org2", "Yonas Tadesse", "partner@kinetix.et", domain.RoleOrganizer},
-		{"staff1", "Dawit Tesfaye", "usher1@kinetix.et", domain.RoleStaff},
-		{"staff2", "Mekdes Alemu", "usher2@kinetix.et", domain.RoleStaff},
-		{"att1", "Sara Girma", "attendee@kinetix.et", domain.RoleAttendee},
-		{"att2", "Abebe Kebede", "abebe@kinetix.et", domain.RoleAttendee},
+		{"org1", "Selam Bekele", "organizer@reelora.et", domain.RoleOrganizer},
+		{"org2", "Yonas Tadesse", "partner@reelora.et", domain.RoleOrganizer},
+		{"staff1", "Dawit Tesfaye", "usher1@reelora.et", domain.RoleStaff},
+		{"staff2", "Mekdes Alemu", "usher2@reelora.et", domain.RoleStaff},
+		{"att1", "Sara Girma", "attendee@reelora.et", domain.RoleAttendee},
+		{"att2", "Abebe Kebede", "abebe@reelora.et", domain.RoleAttendee},
 	}
 
 	for _, u := range userDefs {
@@ -238,12 +238,12 @@ func main() {
 	}
 
 	fmt.Println("\n=== Seed complete (password for all demo accounts: Password123!) ===")
-	fmt.Println("Organizer 1 (Selam):  organizer@kinetix.et")
-	fmt.Println("Organizer 2 (Yonas):  partner@kinetix.et")
-	fmt.Println("Door Staff 1 (Dawit): usher1@kinetix.et  [Hall 1 & IMAX]")
-	fmt.Println("Door Staff 2 (Mekdes):usher2@kinetix.et  [Hall 2 & Hall 3]")
-	fmt.Println("Attendee 1 (Sara):    attendee@kinetix.et")
-	fmt.Println("Attendee 2 (Abebe):   abebe@kinetix.et")
+	fmt.Println("Organizer 1 (Selam):  organizer@reelora.et")
+	fmt.Println("Organizer 2 (Yonas):  partner@reelora.et")
+	fmt.Println("Door Staff 1 (Dawit): usher1@reelora.et  [Hall 1 & IMAX]")
+	fmt.Println("Door Staff 2 (Mekdes):usher2@reelora.et  [Hall 2 & Hall 3]")
+	fmt.Println("Attendee 1 (Sara):    attendee@reelora.et")
+	fmt.Println("Attendee 2 (Abebe):   abebe@reelora.et")
 }
 
 func upsertUser(ctx context.Context, pool *pgxpool.Pool, name, email, hash string, role domain.Role) (string, error) {

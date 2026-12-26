@@ -14,11 +14,18 @@
 
 .camera-box {
   width: 100%;
+  max-width: 420px;
+  margin: 0 auto 1rem;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--color-surface-lowest);
   border: 1px solid var(--color-outline-variant);
-  margin-bottom: 1rem;
+}
+
+.camera-box video {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
 }
 
 .code-row {

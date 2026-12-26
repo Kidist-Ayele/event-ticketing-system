@@ -61,9 +61,26 @@ export function GateScannerPage() {
     [id, loadData, showToast]
   );
 
+  const handleCameraDetected = useCallback(
+    (scannedCode: string) => {
+      // Turn the camera off immediately after reading one QR code so the verdict is clear.
+      setCameraOn(false);
+      void verifyCode(scannedCode);
+    },
+    [verifyCode]
+  );
+
+  const handleCameraError = useCallback(
+    (msg: string) => {
+      setCameraOn(false);
+      showToast(msg, 'error');
+    },
+    [showToast]
+  );
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    verifyCode(code);
+    void verifyCode(code);
   };
 
   return (
@@ -108,11 +125,8 @@ export function GateScannerPage() {
 
           <CameraQrScanner
             active={cameraOn}
-            onDetected={verifyCode}
-            onError={(msg) => {
-              setCameraOn(false);
-              showToast(msg, 'error');
-            }}
+            onDetected={handleCameraDetected}
+            onError={handleCameraError}
           />
 
           <form className="code-row" onSubmit={handleSubmit}>

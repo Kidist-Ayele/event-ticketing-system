@@ -65,12 +65,12 @@ Password for all seeded demo accounts: **`Password123!`**
 
 | Role | Name | Email | Scope |
 | --- | --- | --- | --- |
-| Organizer | Selam Bekele | `organizer@kinetix.et` | Owns 6 screenings (5 published + 1 draft) |
-| Organizer | Yonas Tadesse | `partner@kinetix.et` | Owns 1 screening (cross-organizer isolation test) |
-| Door Staff | Dawit Tesfaye | `usher1@kinetix.et` | Assigned to Hall 1 (Football) & IMAX |
-| Door Staff | Mekdes Alemu | `usher2@kinetix.et` | Assigned to Hall 2 (Indie/Marathon) & Hall 3 |
-| Attendee | Sara Girma | `attendee@kinetix.et` | Owns 1 valid UCL pass, 1 checked-in UCL pass, 1 declined order |
-| Attendee | Abebe Kebede | `abebe@kinetix.et` | Owns 2 Premier League passes + 1 Indie Film pass |
+| Organizer | Selam Bekele | `organizer@reelora.et` | Owns 6 screenings (5 published + 1 draft) |
+| Organizer | Yonas Tadesse | `partner@reelora.et` | Owns 1 screening (cross-organizer isolation test) |
+| Door Staff | Dawit Tesfaye | `usher1@reelora.et` | Assigned to Hall 1 (Football) & IMAX |
+| Door Staff | Mekdes Alemu | `usher2@reelora.et` | Assigned to Hall 2 (Indie/Marathon) & Hall 3 |
+| Attendee | Sara Girma | `attendee@reelora.et` | Owns 1 valid UCL pass, 1 checked-in UCL pass, 1 declined order |
+| Attendee | Abebe Kebede | `abebe@reelora.et` | Owns 2 Premier League passes + 1 Indie Film pass |
 
 ---
 

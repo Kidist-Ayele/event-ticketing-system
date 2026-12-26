@@ -42,10 +42,14 @@ func main() {
 	// Wire layers (composition root)
 	jwtManager := jwt.NewManager(cfg.JWTSecret, time.Duration(cfg.JWTTTLHours)*time.Hour)
 	userRepo := postgres.NewUserRepo(pool)
+	eventRepo := postgres.NewEventRepo(pool)
+
 	authUC := usecase.NewAuthUseCase(userRepo, jwtManager)
+	eventUC := usecase.NewEventUseCase(eventRepo, userRepo)
 
 	healthHandler := handler.NewHealthHandler(pool)
 	authHandler := handler.NewAuthHandler(authUC)
+	eventHandler := handler.NewEventHandler(eventUC)
 
 	router := deliveryhttp.NewRouter(deliveryhttp.RouterDeps{
 		AppEnv:         cfg.AppEnv,
@@ -53,6 +57,7 @@ func main() {
 		JWTManager:     jwtManager,
 		HealthHandler:  healthHandler,
 		AuthHandler:    authHandler,
+		EventHandler:   eventHandler,
 	})
 
 	server := &http.Server{

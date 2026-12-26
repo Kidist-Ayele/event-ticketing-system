@@ -68,7 +68,7 @@ func (r *UserRepo) FindByID(ctx context.Context, id string) (*domain.User, error
 	err := r.db.QueryRow(ctx, query, id).
 		Scan(&u.ID, &u.Name, &u.Email, &u.PasswordHash, &role, &u.CreatedAt)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, pgx.ErrNoRows) || isInvalidUUIDErr(err) {
 			return nil, domain.ErrNotFound
 		}
 		return nil, fmt.Errorf("find user by id: %w", err)

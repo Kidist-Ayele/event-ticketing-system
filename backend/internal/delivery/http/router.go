@@ -6,6 +6,7 @@ import (
 
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/delivery/http/handler"
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/delivery/http/middleware"
+	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/domain"
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/pkg/jwt"
 	"github.com/gin-gonic/gin"
 )
@@ -16,6 +17,7 @@ type RouterDeps struct {
 	JWTManager     *jwt.Manager
 	HealthHandler  *handler.HealthHandler
 	AuthHandler    *handler.AuthHandler
+	EventHandler   *handler.EventHandler
 }
 
 // NewRouter builds the Gin engine, middleware, and versioned API routes.
@@ -36,6 +38,27 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 			authGroup.POST("/register", deps.AuthHandler.Register)
 			authGroup.POST("/login", deps.AuthHandler.Login)
 			authGroup.GET("/me", middleware.RequireAuth(deps.JWTManager), deps.AuthHandler.Me)
+		}
+
+		// Public published events browsing
+		api.GET("/events", deps.EventHandler.ListPublished)
+		api.GET("/events/:id", deps.EventHandler.GetPublished)
+
+		// Organizer routes (role + object-level ownership enforced)
+		organizerGroup := api.Group("/organizer")
+		organizerGroup.Use(
+			middleware.RequireAuth(deps.JWTManager),
+			middleware.RequireRole(domain.RoleOrganizer),
+		)
+		{
+			organizerGroup.GET("/events", deps.EventHandler.ListOrganizerEvents)
+			organizerGroup.POST("/events", deps.EventHandler.CreateEvent)
+			organizerGroup.GET("/events/:id", deps.EventHandler.GetOrganizerEvent)
+			organizerGroup.PATCH("/events/:id", deps.EventHandler.UpdateEvent)
+			organizerGroup.POST("/events/:id/publish", deps.EventHandler.PublishEvent)
+			organizerGroup.GET("/staff", deps.EventHandler.ListAvailableStaff)
+			organizerGroup.POST("/events/:id/staff", deps.EventHandler.AssignStaff)
+			organizerGroup.DELETE("/events/:id/staff/:staffId", deps.EventHandler.RemoveStaff)
 		}
 	}
 

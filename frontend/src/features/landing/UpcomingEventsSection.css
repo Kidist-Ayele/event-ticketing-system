@@ -229,8 +229,49 @@
   color: var(--color-primary);
 }
 
+.upcoming-more-wrap {
+  margin-top: 2.25rem;
+  display: flex;
+  justify-content: center;
+}
+
+.upcoming-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.55rem 0.5rem 1.35rem;
+  border-radius: 999px;
+  background: rgba(24, 20, 19, 0.85);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color 200ms ease, background 200ms ease, box-shadow 220ms ease;
+}
+
+.upcoming-more-btn:hover {
+  border-color: var(--color-primary);
+  background: rgba(245, 158, 11, 0.08);
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.22);
+}
+
+.upcoming-more-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: grid;
+  place-items: center;
+  transition: transform 240ms var(--ease-cinema);
+}
+
+.upcoming-more-btn:hover .upcoming-more-circle {
+  transform: translateX(4px);
+}
+
 .upcoming-cta {
-  margin-top: 3.5rem;
+  margin-top: 2.5rem;
   text-align: center;
   display: flex;
   flex-direction: column;

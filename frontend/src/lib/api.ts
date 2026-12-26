@@ -59,7 +59,11 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
-  } catch {
+  } catch (err) {
+    // Re-throw AbortError untouched so cancelled StrictMode/filter requests never flash error banners.
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
     throw new ApiError('Cannot reach the server right now. Please make sure the backend is running.', 0);
   }
 

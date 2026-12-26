@@ -14,12 +14,6 @@ function defaultHomeForRole(role: Role): string {
   return '/events';
 }
 
-const DEMO_ACCOUNTS = [
-  { label: 'Attendee', email: 'attendee@reelora.et' },
-  { label: 'Organizer', email: 'organizer@reelora.et' },
-  { label: 'Door Staff', email: 'usher1@reelora.et' },
-];
-
 export function LoginPage() {
   const { login } = useAuth();
   const { showToast } = useToast();
@@ -46,12 +40,6 @@ export function LoginPage() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('Password123!');
-    setError('');
   };
 
   return (
@@ -98,24 +86,6 @@ export function LoginPage() {
         <Button type="submit" fullWidth size="lg" loading={submitting} style={{ marginTop: '0.35rem' }}>
           Sign In
         </Button>
-
-        <div style={{ borderTop: '1px solid var(--color-outline-variant)', paddingTop: '1rem', marginTop: '0.35rem' }}>
-          <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
-            Quick fill demo login (password: <code className="font-mono">Password123!</code>):
-          </span>
-          <div className="demo-grid">
-            {DEMO_ACCOUNTS.map((acct) => (
-              <button
-                key={acct.email}
-                type="button"
-                className="demo-pill"
-                onClick={() => fillDemo(acct.email)}
-              >
-                {acct.label}
-              </button>
-            ))}
-          </div>
-        </div>
       </form>
     </AuthLayout>
   );

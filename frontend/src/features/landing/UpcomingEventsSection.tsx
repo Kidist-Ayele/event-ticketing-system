@@ -114,6 +114,15 @@ export function UpcomingEventsSection() {
           </div>
         )}
 
+        <ScrollReveal direction="up" delayMs={140} className="upcoming-more-wrap">
+          <Link to="/events" className="upcoming-more-btn">
+            <span>See all screenings</span>
+            <span className="upcoming-more-circle">
+              <Icon name="arrow_forward" size={18} />
+            </span>
+          </Link>
+        </ScrollReveal>
+
         <ScrollReveal direction="up" delayMs={180} className="upcoming-cta">
           <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.94rem' }}>
             Ready to grab your seat and unlock your 3D QR pass wallet?

@@ -95,27 +95,3 @@
   padding: 0.65rem 0.9rem;
   font-size: 0.86rem;
 }
-
-.demo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-  margin-top: 0.65rem;
-}
-
-.demo-pill {
-  background: var(--color-surface-container);
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-md);
-  padding: 0.45rem 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease;
-}
-
-.demo-pill:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}

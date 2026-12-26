@@ -56,9 +56,12 @@ export function DiscoverPage() {
     if (debouncedQuery) params.set('q', debouncedQuery);
 
     apiFetch<{ events: EventItem[] }>(`/events?${params.toString()}`, { signal: controller.signal })
-      .then((res) => setEvents(res.events))
+      .then((res) => {
+        setEvents(res.events);
+        setError('');
+      })
       .catch((err) => {
-        if (err.name !== 'AbortError') {
+        if (!controller.signal.aborted && err?.name !== 'AbortError') {
           setError(err instanceof Error ? err.message : 'Failed to load screenings');
         }
       })

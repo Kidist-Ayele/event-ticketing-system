@@ -1,0 +1,82 @@
+.scanner-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.scanner-card {
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.camera-box {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  margin-bottom: 1rem;
+}
+
+.code-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (min-width: 540px) {
+  .code-row {
+    flex-direction: row;
+  }
+}
+
+.verdict-banner {
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  animation: verdict-pop 240ms var(--ease-cinema);
+}
+
+@keyframes verdict-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.verdict-admit {
+  background: var(--color-success-container);
+  border: 2px solid var(--color-success);
+  color: var(--color-on-success-container);
+}
+
+.verdict-refuse {
+  background: var(--color-error-container);
+  border: 2px solid var(--color-error);
+  color: var(--color-on-error-container);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-success);
+  display: inline-block;
+  box-shadow: 0 0 8px var(--color-success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-banner {
+    animation: none;
+  }
+}

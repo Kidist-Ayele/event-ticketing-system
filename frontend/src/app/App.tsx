@@ -1,6 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Navbar } from '../components/layout/Navbar';
-import { EmptyState } from '../components/ui/ProgressAndEmpty';
 import { ProtectedRoute } from '../components/ui/ProtectedRoute';
 import { ToastProvider } from '../components/ui/Toast';
 import { AuthProvider } from '../features/auth/AuthContext';
@@ -9,18 +7,12 @@ import { RegisterPage } from '../features/auth/RegisterPage';
 import { DiscoverPage } from '../features/events/DiscoverPage';
 import { EventDetailPage } from '../features/events/EventDetailPage';
 import { LandingPage } from '../features/landing/LandingPage';
+import { ManageScreeningPage } from '../features/organizer/ManageScreeningPage';
+import { OrganizerDashboardPage } from '../features/organizer/OrganizerDashboardPage';
+import { ScreeningFormPage } from '../features/organizer/ScreeningFormPage';
+import { GateScannerPage } from '../features/scanner/GateScannerPage';
+import { StaffScreeningsPage } from '../features/scanner/StaffScreeningsPage';
 import { MyTicketsPage } from '../features/tickets/MyTicketsPage';
-
-function ComingSoon({ title }: { title: string }) {
-  return (
-    <>
-      <Navbar />
-      <div className="container" style={{ padding: '4rem 1.5rem', maxWidth: 560 }}>
-        <EmptyState icon="movie" title={title} description="Coming up in the next step." />
-      </div>
-    </>
-  );
-}
 
 export default function App() {
   return (
@@ -33,6 +25,7 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/events" element={<DiscoverPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
+
             <Route
               path="/my-tickets"
               element={
@@ -41,8 +34,57 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/organizer" element={<ComingSoon title="Organizer Studio" />} />
-            <Route path="/staff" element={<ComingSoon title="Door Staff Hub" />} />
+
+            <Route
+              path="/organizer"
+              element={
+                <ProtectedRoute roles={['organizer']}>
+                  <OrganizerDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/organizer/events/new"
+              element={
+                <ProtectedRoute roles={['organizer']}>
+                  <ScreeningFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/organizer/events/:id"
+              element={
+                <ProtectedRoute roles={['organizer']}>
+                  <ManageScreeningPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/organizer/events/:id/edit"
+              element={
+                <ProtectedRoute roles={['organizer']}>
+                  <ScreeningFormPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/staff"
+              element={
+                <ProtectedRoute roles={['staff']}>
+                  <StaffScreeningsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/staff/events/:id/scan"
+              element={
+                <ProtectedRoute roles={['staff']}>
+                  <GateScannerPage />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ToastProvider>

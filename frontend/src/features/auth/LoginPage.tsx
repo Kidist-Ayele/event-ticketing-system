@@ -14,6 +14,14 @@ function defaultHomeForRole(role: Role): string {
   return '/events';
 }
 
+function safeRedirectForRole(from: string | undefined, role: Role): string {
+  if (!from) return defaultHomeForRole(role);
+  if (from.startsWith('/organizer') && role !== 'organizer') return defaultHomeForRole(role);
+  if (from.startsWith('/staff') && role !== 'staff') return defaultHomeForRole(role);
+  if (from.startsWith('/my-tickets') && role !== 'attendee') return defaultHomeForRole(role);
+  return from;
+}
+
 export function LoginPage() {
   const { login } = useAuth();
   const { showToast } = useToast();
@@ -34,7 +42,7 @@ export function LoginPage() {
     try {
       const user = await login(email, password);
       showToast(`Welcome back, ${user.name}!`, 'success');
-      navigate(from ?? defaultHomeForRole(user.role), { replace: true });
+      navigate(safeRedirectForRole(from, user.role), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in');
     } finally {

@@ -163,13 +163,20 @@
   opacity: 1;
 }
 
-/* Spacious on mobile so the popup is completely unobstructed */
+/* Match desktop tied hourglass silhouette on mobile — drapes & golden ropes stay visible on both edges */
 @media (max-width: 640px) {
+  .curtain-svg-left,
+  .curtain-svg-right {
+    min-width: 170px;
+  }
   .curtain-stage.is-open .curtain-svg-left {
-    transform: translate3d(-44%, 0, 0) scaleX(0.45);
+    transform: translate3d(-4%, 0, 0) scaleX(0.5);
   }
   .curtain-stage.is-open .curtain-svg-right {
-    transform: translate3d(44%, 0, 0) scaleX(0.45);
+    transform: translate3d(4%, 0, 0) scaleX(0.5);
+  }
+  .stage-popup-slot {
+    padding: 2rem 1.4rem;
   }
 }
 

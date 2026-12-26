@@ -37,7 +37,7 @@
   --color-on-error-container: #fee2e2;
 
   /* Typography */
-  --font-display: 'Alata', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Instrument Sans', system-ui, sans-serif;
   --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
 

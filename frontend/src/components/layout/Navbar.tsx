@@ -1,21 +1,48 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
-import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
 import './Layout.css';
 
-export function Navbar() {
+interface NavbarProps {
+  overlay?: boolean;
+}
+
+export function Navbar({ overlay = false }: NavbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [overlay]);
+
+  const scrollToSection = (sectionId: string) => {
+    if (!isHome) {
+      navigate(`/#${sectionId}`);
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
+  const classes = ['navbar', overlay ? 'navbar-overlay' : '', scrolled ? 'is-scrolled' : '']
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <header className="navbar">
+    <header className={classes}>
       <div className="container navbar-inner">
         <Link to="/" aria-label="REELORA home">
           <Logo />
@@ -25,19 +52,23 @@ export function Navbar() {
           <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Discover
           </NavLink>
-          {user?.role === 'attendee' && (
-            <NavLink to="/my-tickets" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              My Tickets
-            </NavLink>
-          )}
-          {user?.role === 'organizer' && (
+          <button type="button" className="nav-link" onClick={() => scrollToSection('about')}>
+            About
+          </button>
+          <button type="button" className="nav-link" onClick={() => scrollToSection('experiences')}>
+            Our Events
+          </button>
+          {user?.role === 'organizer' ? (
             <NavLink to="/organizer" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              Organizer Studio
+              Studio
             </NavLink>
-          )}
-          {user?.role === 'staff' && (
+          ) : user?.role === 'staff' ? (
             <NavLink to="/staff" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               Door Staff
+            </NavLink>
+          ) : (
+            <NavLink to="/my-tickets" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              My Tickets
             </NavLink>
           )}
         </nav>
@@ -49,13 +80,14 @@ export function Navbar() {
                 <Icon name="account_circle" size={18} style={{ color: 'var(--color-primary)' }} />
                 {user.name}
               </span>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
+              <button type="button" className="nav-signin-pill" onClick={handleLogout}>
                 Sign Out
-              </Button>
+              </button>
             </>
           ) : (
-            <Link to="/login">
-              <Button size="sm">Sign In</Button>
+            <Link to="/login" className="nav-signin-pill">
+              <Icon name="person" size={17} />
+              Sign In
             </Link>
           )}
         </div>

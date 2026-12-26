@@ -24,7 +24,7 @@ export function Logo({ size = 30, showWordmark = true }: LogoProps) {
       {showWordmark && (
         <span
           className="font-display"
-          style={{ fontSize: '1.25rem', letterSpacing: '0.06em', lineHeight: 1 }}
+          style={{ fontSize: '1.22rem', fontWeight: 800, letterSpacing: '0.02em', lineHeight: 1 }}
         >
           <span style={{ color: 'var(--color-text)' }}>REEL</span>
           <span style={{ color: 'var(--color-primary)' }}>ORA</span>

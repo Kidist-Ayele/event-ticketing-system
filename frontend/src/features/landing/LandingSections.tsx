@@ -47,7 +47,7 @@ const EXPERIENCES = [
 export function LandingSections() {
   return (
     <>
-      <section className="landing-section container">
+      <section id="about" className="landing-section container">
         <Badge tone="amber">How It Works</Badge>
         <h2 className="font-display" style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.5rem)', margin: '0.75rem 0 0' }}>
           From browse to big screen in three steps.
@@ -69,7 +69,7 @@ export function LandingSections() {
         </div>
       </section>
 
-      <section className="landing-section container">
+      <section id="experiences" className="landing-section container">
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: '1rem' }}>
           <div>
             <Badge tone="velvet">Experiences</Badge>

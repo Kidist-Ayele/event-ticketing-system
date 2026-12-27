@@ -5,14 +5,18 @@ import { Icon } from '../../components/ui/Icon';
 import { ProgressBar } from '../../components/ui/ProgressAndEmpty';
 import { formatDateTime, formatMoney, getCategoryLabel, getPosterUrl } from '../../lib/format';
 import type { EventItem } from '../../types/api';
+import { useAuth } from '../auth/AuthContext';
 
 interface EventCardProps {
   event: EventItem;
 }
 
 export function EventCard({ event }: EventCardProps) {
+  const { user } = useAuth();
   const soldOut = event.remaining === 0;
-  const lowStock = !soldOut && event.remaining <= 10;
+  const eventPassed = new Date(event.starts_at).getTime() <= Date.now();
+  const lowStock = !soldOut && !eventPassed && event.remaining <= 10;
+  const canBook = !soldOut && !eventPassed && (!user || user.role === 'attendee');
 
   return (
     <article className="event-card">
@@ -26,7 +30,8 @@ export function EventCard({ event }: EventCardProps) {
           <Badge tone={event.category === 'football' ? 'success' : 'amber'}>
             {getCategoryLabel(event.category)}
           </Badge>
-          {soldOut && <Badge tone="error">Sold Out</Badge>}
+          {eventPassed && <Badge tone="neutral">Ended</Badge>}
+          {!eventPassed && soldOut && <Badge tone="error">Sold Out</Badge>}
           {lowStock && <Badge tone="velvet">{event.remaining} left</Badge>}
         </div>
       </div>
@@ -63,8 +68,8 @@ export function EventCard({ event }: EventCardProps) {
             {formatMoney(event.price_cents, event.currency)}
           </span>
           <Link to={`/events/${event.id}`}>
-            <Button size="sm" variant={soldOut ? 'outline' : 'primary'}>
-              {soldOut ? 'Details' : 'Book Pass'}
+            <Button size="sm" variant={canBook ? 'primary' : 'outline'}>
+              {canBook ? 'Book Pass' : 'Details'}
             </Button>
           </Link>
         </div>

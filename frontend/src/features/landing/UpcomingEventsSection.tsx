@@ -7,6 +7,7 @@ import { Icon } from '../../components/ui/Icon';
 import { apiFetch } from '../../lib/api';
 import { formatDateTime, formatMoney, getCategoryLabel, getPosterUrl } from '../../lib/format';
 import type { EventItem } from '../../types/api';
+import { useAuth } from '../auth/AuthContext';
 import './UpcomingEventsSection.css';
 
 function pickFeaturedThree(events: EventItem[]): EventItem[] {
@@ -19,8 +20,10 @@ function pickFeaturedThree(events: EventItem[]): EventItem[] {
 }
 
 export function UpcomingEventsSection() {
+  const { user } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const isStaffOrOrg = user?.role === 'staff' || user?.role === 'organizer';
 
   useEffect(() => {
     apiFetch<{ events: EventItem[] }>('/events')
@@ -98,11 +101,13 @@ export function UpcomingEventsSection() {
                         </div>
                         {isFeatured ? (
                           <Link to={`/events/${ev.id}`}>
-                            <Button size="sm">Book Ticket</Button>
+                            <Button size="sm" variant={isStaffOrOrg ? 'outline' : 'primary'}>
+                              {isStaffOrOrg ? 'View Details' : 'Book Ticket'}
+                            </Button>
                           </Link>
                         ) : (
                           <Link to={`/events/${ev.id}`} className="up-reserve-link">
-                            Reserve pass →
+                            {isStaffOrOrg ? 'View details →' : 'Reserve pass →'}
                           </Link>
                         )}
                       </div>

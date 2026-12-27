@@ -7,11 +7,13 @@ import { EmptyState, ProgressBar } from '../../components/ui/ProgressAndEmpty';
 import { apiFetch } from '../../lib/api';
 import { formatDateTime, formatMoney, getCategoryLabel, getPosterUrl } from '../../lib/format';
 import type { EventItem } from '../../types/api';
+import { useAuth } from '../auth/AuthContext';
 import { CheckoutPanel } from './CheckoutPanel';
 import './Events.css';
 
 export function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [event, setEvent] = useState<EventItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -37,9 +39,19 @@ export function EventDetailPage() {
         backTo="/events"
         backLabel="Back to Screenings"
         rightSlot={
-          <Link to="/my-tickets">
-            <Button variant="outline" size="sm">My Tickets</Button>
-          </Link>
+          user?.role === 'staff' ? (
+            <Link to="/staff">
+              <Button variant="outline" size="sm">Door Staff</Button>
+            </Link>
+          ) : user?.role === 'organizer' ? (
+            <Link to="/organizer">
+              <Button variant="outline" size="sm">Studio</Button>
+            </Link>
+          ) : (
+            <Link to="/my-tickets">
+              <Button variant="outline" size="sm">My Tickets</Button>
+            </Link>
+          )
         }
       />
 

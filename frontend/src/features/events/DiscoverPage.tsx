@@ -4,6 +4,7 @@ import { Footer } from '../../components/layout/Footer';
 import { Navbar } from '../../components/layout/Navbar';
 import { CategoryBurst } from '../../components/motion/CategoryBurst';
 import { Icon } from '../../components/ui/Icon';
+import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/ProgressAndEmpty';
 import { apiFetch } from '../../lib/api';
 import { CATEGORY_LABELS } from '../../lib/format';
@@ -47,8 +48,8 @@ export function DiscoverPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    // Only show a loading dim/spinner if the request takes longer than 180ms (prevents fast-query blink).
-    const slowTimer = window.setTimeout(() => setSlowRefresh(true), 180);
+    // Only show subtle loading feedback if the request takes longer than 200ms.
+    const slowTimer = window.setTimeout(() => setSlowRefresh(true), 200);
     setError('');
 
     const params = new URLSearchParams();
@@ -75,6 +76,7 @@ export function DiscoverPage() {
 
     return () => {
       window.clearTimeout(slowTimer);
+      setSlowRefresh(false);
       controller.abort();
     };
   }, [category, debouncedQuery]);
@@ -94,11 +96,15 @@ export function DiscoverPage() {
             </p>
           </div>
           <div className="search-bar">
-            <Icon
-              name="search"
-              size={18}
-              style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-outline)' }}
-            />
+            {slowRefresh && query.trim() ? (
+              <span className="search-spinner btn-spinner" aria-hidden="true" />
+            ) : (
+              <Icon
+                name="search"
+                size={18}
+                style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-outline)' }}
+              />
+            )}
             <input
               type="search"
               className="search-input"
@@ -110,27 +116,23 @@ export function DiscoverPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '2rem' }}>
-          <div className="filter-pills" role="tablist" aria-label="Filter screenings by category" style={{ marginBottom: 0 }}>
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={category === cat}
-                className={`filter-pill ${category === cat ? 'active' : ''}`}
-                onClick={() => handleCategoryChange(cat)}
-              >
-                {CATEGORY_LABELS[cat]}
-              </button>
-            ))}
-          </div>
-          {slowRefresh && !initialLoading && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', color: 'var(--color-primary)' }}>
-              <span className="btn-spinner" aria-hidden="true" />
-              Updating…
-            </span>
-          )}
+        <div className="filter-pills" role="tablist" aria-label="Filter screenings by category">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={category === cat}
+              className={`filter-pill ${category === cat ? 'active' : ''}`}
+              onClick={() => handleCategoryChange(cat)}
+            >
+              {CATEGORY_LABELS[cat]}
+            </button>
+          ))}
+        </div>
+
+        <div className="results-track" aria-hidden="true">
+          {slowRefresh && !initialLoading && <div className="results-progress" />}
         </div>
 
         {error && (
@@ -139,7 +141,7 @@ export function DiscoverPage() {
           </div>
         )}
 
-        {initialLoading ? (
+        {initialLoading || (slowRefresh && events.length === 0) ? (
           <div className="events-grid">
             {[1, 2, 3].map((n) => (
               <div key={n} className="skeleton" style={{ height: 390, borderRadius: 'var(--radius-xl)' }} />
@@ -150,12 +152,25 @@ export function DiscoverPage() {
             icon="movie_off"
             title="No screenings found"
             description="Try a different category or clear your search to see everything currently on sale."
+            action={
+              (query.trim() || category !== 'all') ? (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setQuery('');
+                    handleCategoryChange('all');
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           <div
             className="events-grid"
             style={{
-              opacity: slowRefresh ? 0.65 : 1,
+              opacity: slowRefresh ? 0.68 : 1,
               transition: 'opacity 160ms ease',
             }}
           >

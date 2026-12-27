@@ -27,6 +27,41 @@
   border-color: var(--color-primary);
 }
 
+.search-spinner {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  border-width: 2px;
+  color: var(--color-primary);
+  pointer-events: none;
+}
+
+.results-track {
+  position: relative;
+  height: 2px;
+  margin: -0.9rem 0 1.15rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.results-progress {
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+  animation: results-slide 900ms ease-in-out infinite;
+}
+
+@keyframes results-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+
 .filter-pills {
   display: flex;
   flex-wrap: wrap;

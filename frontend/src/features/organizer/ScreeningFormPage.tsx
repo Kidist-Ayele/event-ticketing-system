@@ -26,6 +26,14 @@ function toLocalInput(iso: string): string {
   return new Date(d.getTime() - offset).toISOString().slice(0, 16);
 }
 
+function defaultStartDateTime(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(19, 0, 0, 0);
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+}
+
 export function ScreeningFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -35,7 +43,7 @@ export function ScreeningFormPage() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('movies');
   const [venue, setVenue] = useState('Hall 1 — Giant Screen');
-  const [startsAt, setStartsAt] = useState('2026-12-30T19:00');
+  const [startsAt, setStartsAt] = useState(defaultStartDateTime);
   const [priceEtb, setPriceEtb] = useState('300');
   const [capacity, setCapacity] = useState('80');
   const [soldCount, setSoldCount] = useState(0);

@@ -21,6 +21,7 @@ export function GateScannerPage() {
   const [cameraOn, setCameraOn] = useState(false);
   const [checking, setChecking] = useState(false);
   const [outcome, setOutcome] = useState<CheckInOutcome | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
 
   const loadData = useCallback(() => {
     if (!id) return;
@@ -44,6 +45,9 @@ export function GateScannerPage() {
       const cleaned = rawCode.trim();
       if (!cleaned || !id) return;
       setChecking(true);
+      // Clear any previous verdict immediately so an old green ADMIT can never linger on error.
+      setOutcome(null);
+      setCheckError(null);
       try {
         const res = await apiFetch<CheckInOutcome>(`/staff/events/${id}/check-in`, {
           method: 'POST',
@@ -53,13 +57,22 @@ export function GateScannerPage() {
         setCode('');
         loadData();
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Scan check failed', 'error');
+        const msg = err instanceof Error ? err.message : 'Unable to verify ticket. Please try again.';
+        setCheckError(msg);
+        showToast(msg, 'error');
       } finally {
         setChecking(false);
       }
     },
     [id, loadData, showToast]
   );
+
+  const handleScanNext = () => {
+    setOutcome(null);
+    setCheckError(null);
+    setCode('');
+    setCameraOn(true);
+  };
 
   const handleCameraDetected = useCallback(
     (scannedCode: string) => {
@@ -147,7 +160,30 @@ export function GateScannerPage() {
           </form>
         </section>
 
+        {checkError && (
+          <div role="alert" className="verdict-banner verdict-refuse">
+            <Icon name="wifi_off" size={32} />
+            <div style={{ flex: 1 }}>
+              <div className="font-display" style={{ fontSize: '1.25rem', lineHeight: 1.15 }}>
+                Check Failed
+              </div>
+              <div style={{ marginTop: '0.25rem', fontSize: '0.92rem' }}>
+                {checkError}
+              </div>
+            </div>
+          </div>
+        )}
+
         {outcome && <VerdictBanner outcome={outcome} />}
+
+        {(outcome || checkError) && !cameraOn && (
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.25rem' }}>
+            <Button size="lg" onClick={handleScanNext}>
+              <Icon name="qr_code_scanner" size={18} />
+              Scan Next Ticket
+            </Button>
+          </div>
+        )}
 
         <section className="scanner-card">
           <h2 className="font-display" style={{ margin: '0 0 0.75rem', fontSize: '1.15rem' }}>

@@ -23,7 +23,8 @@ func respondError(c *gin.Context, err error) {
 		errors.Is(err, domain.ErrInsufficientStock),
 		errors.Is(err, domain.ErrCapacityBelowSold),
 		errors.Is(err, domain.ErrCannotUnpublishSold),
-		errors.Is(err, domain.ErrEventNotPublished):
+		errors.Is(err, domain.ErrEventNotPublished),
+		errors.Is(err, domain.ErrEventStarted):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})

@@ -9,6 +9,14 @@ Full-stack cinema and live-screenings ticketing platform built for the **Brother
 
 ---
 
+## Live Demo
+- **Frontend (Vercel):** https://reelora-event-ticketing.vercel.app
+- **Backend API Health (Render):** https://reelora-backend.onrender.com/api/v1/health
+
+*(Note: The backend runs on Render's free tier, so the first request after idle time may take ~30–50 seconds to wake up.)*
+
+---
+
 ## Core Invariants (Guaranteed & Tested)
 1. **Tickets are never oversold** — enforced atomically via a single PostgreSQL conditional `UPDATE` inside a transaction (`WHERE status = 'published' AND sold_count + $qty <= capacity`), backed by a database `CHECK (sold_count >= 0 AND sold_count <= capacity)` constraint.
 2. **A ticket gets someone in only once** — enforced atomically via `UPDATE tickets SET status = 'checked_in', checked_in_at = NOW(), checked_in_by = $staff WHERE code = $code AND event_id = $event AND status = 'valid'`. Concurrent scans admit exactly one request and return clear refusal reasons (`already_checked_in`, `wrong_event`, `invalid_code`, `cancelled`).

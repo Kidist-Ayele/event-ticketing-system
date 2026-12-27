@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
 import { useToast } from '../../components/ui/Toast';
 import { ApiError, apiFetch } from '../../lib/api';
-import { formatMoney } from '../../lib/format';
+import { createIdempotencyKey, formatMoney } from '../../lib/format';
 import type { EventItem, PurchaseResponse } from '../../types/api';
 import { useAuth } from '../auth/AuthContext';
 
@@ -22,10 +22,11 @@ export function CheckoutPanel({ event, onStockChanged }: CheckoutPanelProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<PurchaseResponse | null>(null);
-  const idemKeyRef = useRef<string>(crypto.randomUUID());
+  const idemKeyRef = useRef<string>(createIdempotencyKey());
 
   const maxQty = Math.min(10, event.remaining);
   const soldOut = event.remaining === 0;
+  const eventPassed = new Date(event.starts_at).getTime() <= Date.now();
   const totalCents = event.price_cents * quantity;
 
   const handleCheckout = async () => {
@@ -38,16 +39,16 @@ export function CheckoutPanel({ event, onStockChanged }: CheckoutPanelProps) {
         body: JSON.stringify({ quantity, simulate_payment: simulate }),
       });
       setReceipt(res);
-      idemKeyRef.current = crypto.randomUUID();
+      idemKeyRef.current = createIdempotencyKey();
       showToast(`${res.tickets.length} QR pass(es) added to your wallet!`, 'success');
       onStockChanged();
     } catch (err) {
       if (err instanceof ApiError && err.status === 402) {
         setErrorMsg('Simulated payment was declined. No seats were reserved and you were not charged.');
-        idemKeyRef.current = crypto.randomUUID();
+        idemKeyRef.current = createIdempotencyKey();
       } else if (err instanceof ApiError && err.status === 409) {
-        setErrorMsg('Not enough seats left — someone just grabbed them! Availability refreshed.');
-        idemKeyRef.current = crypto.randomUUID();
+        setErrorMsg(err.message || 'Not enough seats left — someone just grabbed them! Availability refreshed.');
+        idemKeyRef.current = createIdempotencyKey();
         onStockChanged();
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Checkout failed');
@@ -107,12 +108,14 @@ export function CheckoutPanel({ event, onStockChanged }: CheckoutPanelProps) {
         <span className="font-mono" style={{ fontSize: '1.55rem', fontWeight: 600 }}>
           {formatMoney(event.price_cents, event.currency)}
         </span>
-        <span style={{ fontSize: '0.84rem', color: soldOut ? '#fca5a5' : 'var(--color-text-muted)' }}>
-          {soldOut ? 'Sold Out' : `${event.remaining} seats left`}
+        <span style={{ fontSize: '0.84rem', color: eventPassed || soldOut ? '#fca5a5' : 'var(--color-text-muted)' }}>
+          {eventPassed ? 'Screening Ended' : soldOut ? 'Sold Out' : `${event.remaining} seats left`}
         </span>
       </div>
 
-      {!user ? (
+      {eventPassed ? (
+        <Button fullWidth size="lg" disabled>Sales Closed — Event Ended</Button>
+      ) : !user ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
             Sign in with an attendee account to reserve your QR pass.

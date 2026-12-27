@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/Kidist-Ayele/event-ticketing-system/backend/internal/domain"
 	"github.com/jackc/pgx/v5"
@@ -74,6 +75,7 @@ func (r *OrderRepo) PurchaseTickets(
 		SET sold_count = sold_count + $1, updated_at = NOW()
 		WHERE id = $2
 		  AND status = 'published'
+		  AND starts_at > NOW()
 		  AND sold_count + $1 <= capacity
 		RETURNING price_cents
 	`
@@ -90,10 +92,11 @@ func (r *OrderRepo) PurchaseTickets(
 			// Inspect inside the same tx to return the exact reason.
 			var status string
 			var capacity, soldCount int
+			var startsAt time.Time
 			checkErr := tx.QueryRow(ctx,
-				"SELECT status, capacity, sold_count FROM events WHERE id = $1",
+				"SELECT status, capacity, sold_count, starts_at FROM events WHERE id = $1",
 				eventID,
-			).Scan(&status, &capacity, &soldCount)
+			).Scan(&status, &capacity, &soldCount, &startsAt)
 			if checkErr != nil {
 				if errors.Is(checkErr, pgx.ErrNoRows) {
 					return nil, domain.ErrNotFound
@@ -102,6 +105,9 @@ func (r *OrderRepo) PurchaseTickets(
 			}
 			if domain.EventStatus(status) != domain.EventStatusPublished {
 				return nil, domain.ErrEventNotPublished
+			}
+			if !startsAt.After(time.Now()) {
+				return nil, domain.ErrEventStarted
 			}
 			return nil, domain.ErrInsufficientStock
 		}
@@ -183,8 +189,9 @@ func (r *OrderRepo) RecordFailedOrder(
 ) (*domain.Order, error) {
 	var status string
 	var unitPriceCents int
-	err := r.db.QueryRow(ctx, "SELECT status, price_cents FROM events WHERE id = $1", eventID).
-		Scan(&status, &unitPriceCents)
+	var startsAt time.Time
+	err := r.db.QueryRow(ctx, "SELECT status, price_cents, starts_at FROM events WHERE id = $1", eventID).
+		Scan(&status, &unitPriceCents, &startsAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) || isInvalidUUIDErr(err) {
 			return nil, domain.ErrNotFound
@@ -193,6 +200,9 @@ func (r *OrderRepo) RecordFailedOrder(
 	}
 	if domain.EventStatus(status) != domain.EventStatusPublished {
 		return nil, domain.ErrEventNotPublished
+	}
+	if !startsAt.After(time.Now()) {
+		return nil, domain.ErrEventStarted
 	}
 
 	totalCents := quantity * unitPriceCents

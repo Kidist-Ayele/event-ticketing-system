@@ -508,3 +508,36 @@ func TestRule3_AuthorizationAndOwnershipIsolation(t *testing.T) {
 		t.Fatalf("expected unpublished event to return 404 publicly, got %d", rec.Code)
 	}
 }
+
+func TestRule1_PastEventCannotBePurchased(t *testing.T) {
+	env := setupTestEnv(t)
+	_, orgTok := env.createUser(t, "org-past", domain.RoleOrganizer)
+	_, attTok := env.createUser(t, "att-past", domain.RoleAttendee)
+
+	eventID := env.createEvent(t, orgTok, "Already Ended Screening", 20, 25000, true)
+	if _, err := env.pool.Exec(context.Background(),
+		"UPDATE events SET starts_at = NOW() - INTERVAL '2 hours' WHERE id = $1",
+		eventID,
+	); err != nil {
+		t.Fatalf("move event to past: %v", err)
+	}
+
+	// Both succeed and fail payment attempts must be refused (409) without touching stock.
+	for _, sim := range []string{"succeed", "fail"} {
+		rec := env.doJSON(http.MethodPost, "/api/v1/events/"+eventID+"/orders", attTok, map[string]any{
+			"quantity":         1,
+			"simulate_payment": sim,
+		})
+		if rec.Code != http.StatusConflict {
+			t.Fatalf("expected 409 for past event (%s), got %d: %s", sim, rec.Code, rec.Body.String())
+		}
+	}
+
+	var soldCount int
+	if err := env.pool.QueryRow(context.Background(), "SELECT sold_count FROM events WHERE id = $1", eventID).Scan(&soldCount); err != nil {
+		t.Fatalf("query sold_count: %v", err)
+	}
+	if soldCount != 0 {
+		t.Fatalf("expected sold_count to stay 0 for past event, got %d", soldCount)
+	}
+}
